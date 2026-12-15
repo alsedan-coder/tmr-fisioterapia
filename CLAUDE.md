@@ -37,7 +37,7 @@ Programador: Alan. Leia este arquivo inteiro antes de mexer no código.
 
 ## Visual
 
-- Escada do "Como funciona": o homem colorido do Alan (coque, barba grisalha, roupa preta, tênis laranja), animado por quadros em `public/img/stairs-runner.webp` (15 quadros: 0 a 7 corrida, 8 a 12 salto, 13 virando, 14 de frente; gerados no Gemini a partir da imagem do Alan). No desktop corre no bloco 01, salta para o 02, salta para o 03, vira e para olhando para nós, uma vez só. No celular e com "reduzir movimento", aparece parado de frente no bloco 03. O Hexa saiu em 15/12.
+- Escada do "Como funciona": o homem colorido do Alan (coque, barba grisalha, roupa preta, tênis laranja), animado por quadros em `public/img/stairs-runner.webp` (15 quadros: 0 a 7 corrida, 8 a 12 salto, 13 virando, 14 de frente; gerados no Gemini a partir da imagem do Alan). No desktop corre no bloco 01, salta para o 02, salta para o 03, vira e para olhando para nós. Corre de novo toda vez que a seção sai e volta à tela. No celular e com "reduzir movimento", aparece parado de frente no bloco 03. O Hexa saiu em 15/12.
 - Fontes: só Montserrat (títulos, rótulos, botões) e Nunito Sans (texto). Montserrat Alternates não é usada.
 - Azul e preto na base, laranja só em detalhes. Rodapé sempre preto.
 - Botões com cantos de 6 px (decisão de 15/12: vale o Figma, não a pílula).

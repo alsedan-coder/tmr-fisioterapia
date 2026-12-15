@@ -20,7 +20,7 @@ const steps = [
 
 <script>
   // O homem corre no bloco 01, salta para o 02, corre, salta para o 03, vira e para olhando para nós.
-  // Roda uma vez, quando a seção aparece. Com "reduzir movimento" (e no celular), já aparece parado no 03.
+  // Roda sempre que a seção volta à tela; ao sair, ele volta para o começo do bloco 01. Com "reduzir movimento" (e no celular), já aparece parado no 03.
   // Quadros em /img/stairs-runner.webp: 0 a 7 corrida, 8 a 12 salto, 13 virando, 14 de frente.
   const FPS = 12;
   const SPEED = 11; // px por quadro correndo
@@ -84,28 +84,33 @@ const steps = [
       return { f: 14, x, y: c.offsetTop, state: 3 };
     };
 
+    const stop = () => { window.clearInterval(timer); timer = undefined; };
+
     const play = () => {
+      stop();
       const seq = build();
       let i = 0;
+      done = false;
       timer = window.setInterval(() => {
         show(seq[i]);
-        if (++i >= seq.length) { window.clearInterval(timer); done = true; }
+        if (++i >= seq.length) { stop(); done = true; }
       }, 1000 / FPS);
     };
 
     const ready = () => {
       if (reduce || !desktop.matches) { done = true; show(final()); return; }
       show(build()[0]);
-      const io = new IntersectionObserver(([e]) => {
-        if (!e.isIntersecting) return;
-        io.disconnect();
-        play();
-      }, { threshold: 0.5 });
-      io.observe(root);
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) { play(); return; }
+        // Saiu da tela: para e volta ao começo, para correr de novo na volta.
+        stop();
+        done = false;
+        show(build()[0]);
+      }, { threshold: 0.5 }).observe(root);
     };
 
     addEventListener('resize', () => {
-      if (timer !== undefined && !done) { window.clearInterval(timer); done = true; }
+      if (timer !== undefined) { stop(); done = true; }
       if (done) show(final());
     });
     ready();
