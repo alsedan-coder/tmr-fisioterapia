@@ -1,6 +1,4 @@
 ---
-import Person from './Person.astro';
-
 const steps = [
   { n: '01', title: 'Avaliação individualizada', text: 'Escuta atenta para compreender seu histórico, suas dificuldades e o impacto da dor ou das limitações na sua rotina.' },
   { n: '02', title: 'Plano definido com você', text: 'Definimos junto com você a conduta mais adequada para o seu caso e para os seus objetivos.' },
@@ -8,11 +6,7 @@ const steps = [
 ];
 ---
 <div class="stairs" data-stairs data-state="1">
-  <div class="stairs__hexa" aria-hidden="true">
-    <Person state={1} class="person person--1" />
-    <Person state={2} class="person person--2" />
-    <Person state={3} class="person person--3" />
-  </div>
+  <div class="runner" aria-hidden="true"></div>
   <ol class="stairs__list">
     {steps.map((s, i) => (
       <li class:list={['step', `step--${i + 1}`]}>
@@ -25,37 +19,96 @@ const steps = [
 </div>
 
 <script>
-  // A pessoa sobe um degrau por vez: 1,2s em cada degrau, 4s no topo, e recomeça.
-  // Só anima quando a seção está na tela. Com "reduzir movimento", fica no topo.
+  // O homem corre no bloco 01, salta para o 02, corre, salta para o 03, vira e para olhando para nós.
+  // Roda uma vez, quando a seção aparece. Com "reduzir movimento" (e no celular), já aparece parado no 03.
+  // Quadros em /img/stairs-runner.webp: 0 a 7 corrida, 8 a 12 salto, 13 virando, 14 de frente.
+  const FPS = 12;
+  const SPEED = 11; // px por quadro correndo
+  const FOOT_X = 0.45; // ponto do pé dentro do quadro (largura)
+  const FOOT_Y = 365 / 380; // ponto do pé dentro do quadro (altura)
+
+  type Pose = { f: number; x: number; y: number; state: number };
+
   document.querySelectorAll<HTMLElement>('[data-stairs]').forEach((root) => {
-    const hexa = root.querySelector<HTMLElement>('.stairs__hexa')!;
-    const steps = [...root.querySelectorAll<HTMLElement>('.step')];
+    const runner = root.querySelector<HTMLElement>('.runner')!;
+    const cards = [...root.querySelectorAll<HTMLElement>('.step')];
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let state = 1;
-    let timer: number | undefined;
-
     const desktop = matchMedia('(min-width: 1024px)');
-    // No desktop a pessoa anda de degrau em degrau; no celular fica sobre o degrau 3 e só muda de estado.
-    const place = () => {
-      const card = desktop.matches ? steps[state - 1] : steps[2];
-      const x = card.offsetLeft + card.offsetWidth - hexa.offsetWidth - 20;
-      const y = card.offsetTop - hexa.offsetHeight + 4;
-      hexa.style.transform = `translate(${x}px, ${y}px)`;
-    };
-    const set = (s: number) => { state = s; root.dataset.state = String(s); place(); };
-    const tick = () => {
-      const next = state === 3 ? 1 : state + 1;
-      set(next);
-      timer = window.setTimeout(tick, next === 3 ? 4000 : 1200);
+    let timer: number | undefined;
+    let done = false;
+
+    const show = (p: Pose) => {
+      const w = runner.offsetWidth;
+      const h = runner.offsetHeight;
+      runner.style.transform = `translate(${Math.round(p.x - w * FOOT_X)}px, ${Math.round(p.y - h * FOOT_Y)}px)`;
+      runner.style.backgroundPosition = `${(p.f / 14) * 100}% 0`;
+      root.dataset.state = String(p.state);
     };
 
-    addEventListener('resize', place);
-    if (reduce) { set(3); return; }
-    set(1);
-    new IntersectionObserver(([e]) => {
-      window.clearTimeout(timer);
-      if (e.isIntersecting) timer = window.setTimeout(tick, 1200);
-    }, { threshold: 0.4 }).observe(root);
+    // Monta a sequência de quadros a partir da posição real dos blocos.
+    const build = (): Pose[] => {
+      const seq: Pose[] = [];
+      const top = (i: number) => cards[i].offsetTop;
+      const left = (i: number) => cards[i].offsetLeft;
+      const right = (i: number) => cards[i].offsetLeft + cards[i].offsetWidth;
+      let x = left(0) + 24;
+      let cycle = 0;
+      const run = (until: number, y: number, state: number) => {
+        while (x < until) { seq.push({ f: cycle % 8, x, y, state }); x += SPEED; cycle++; }
+      };
+      for (let i = 0; i < 2; i++) {
+        const y0 = top(i);
+        const y1 = top(i + 1);
+        run(right(i) - 36, y0, i + 1);
+        const gap = left(i + 1) + 30 - x;
+        seq.push({ f: 8, x, y: y0, state: i + 1 }, { f: 8, x, y: y0, state: i + 1 });
+        seq.push({ f: 9, x: x + gap * 0.2, y: y0 - 20, state: i + 1 });
+        seq.push({ f: 10, x: x + gap * 0.5, y: Math.min(y0, y1) - 45, state: i + 1 });
+        seq.push({ f: 10, x: x + gap * 0.8, y: y1 - 25, state: i + 1 });
+        x += gap;
+        seq.push({ f: 11, x, y: y1, state: i + 2 }, { f: 11, x, y: y1, state: i + 2 });
+        seq.push({ f: 12, x: x + 8, y: y1, state: i + 2 });
+        x += 8;
+        cycle = 0;
+      }
+      run(left(2) + cards[2].offsetWidth * 0.55, top(2), 3);
+      seq.push({ f: 13, x, y: top(2), state: 3 }, { f: 13, x, y: top(2), state: 3 }, { f: 13, x, y: top(2), state: 3 });
+      seq.push({ f: 14, x, y: top(2), state: 3 });
+      return seq;
+    };
+
+    // Pose final: parado sobre o bloco 03, de frente.
+    const final = (): Pose => {
+      const c = cards[2];
+      const x = desktop.matches ? c.offsetLeft + c.offsetWidth * 0.55 : c.offsetLeft + c.offsetWidth - 56;
+      return { f: 14, x, y: c.offsetTop, state: 3 };
+    };
+
+    const play = () => {
+      const seq = build();
+      let i = 0;
+      timer = window.setInterval(() => {
+        show(seq[i]);
+        if (++i >= seq.length) { window.clearInterval(timer); done = true; }
+      }, 1000 / FPS);
+    };
+
+    const ready = () => {
+      if (reduce || !desktop.matches) { done = true; show(final()); return; }
+      show(build()[0]);
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        play();
+      }, { threshold: 0.5 });
+      io.observe(root);
+    };
+
+    addEventListener('resize', () => {
+      if (timer !== undefined && !done) { window.clearInterval(timer); done = true; }
+      if (done) show(final());
+    });
+    ready();
   });
 </script>
 
@@ -88,21 +141,17 @@ const steps = [
   [data-state='2'] :is(.step--1, .step--2) :is(.step__n, .step__title),
   [data-state='3'] .step :is(.step__n, .step__title) { color: var(--orange-700); }
 
-  /* Pessoa: os três desenhos na mesma escala, pés alinhados embaixo à direita */
-  .stairs__hexa {
-    --k: 0.28;
+  /* Homem da escada: uma tira com 15 quadros (205 x 300 cada, em 2x) */
+  .runner {
+    --h: 126px;
     position: absolute;
     left: 0;
     top: 0;
-    width: calc(260px * var(--k));
-    height: calc(399px * var(--k));
-    transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    height: var(--h);
+    width: calc(var(--h) * 205 / 300);
+    background: url('/img/stairs-runner.webp') 0 0 / 1500% 100% no-repeat;
+    pointer-events: none;
   }
-  .stairs__hexa :global(.person) { position: absolute; right: 0; bottom: 0; height: auto; opacity: 0; transition: opacity 0.35s ease; }
-  .stairs__hexa :global(.person--1) { width: calc(209px * var(--k)); }
-  .stairs__hexa :global(.person--2) { width: calc(214px * var(--k)); }
-  .stairs__hexa :global(.person--3) { width: calc(260px * var(--k)); }
-  [data-state='1'] :global(.person--1), [data-state='2'] :global(.person--2), [data-state='3'] :global(.person--3) { opacity: 1; }
 
   @media (min-width: 1024px) {
     .stairs { padding-top: 146px; }
@@ -117,6 +166,6 @@ const steps = [
     .step--2 { min-height: 219px; }
     .step--3 { min-height: 244px; }
     .step__n { font-size: 28px; }
-    .stairs__hexa { --k: 0.36; }
+    .runner { --h: 150px; }
   }
 </style>
