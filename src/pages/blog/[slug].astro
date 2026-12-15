@@ -1,7 +1,6 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import Breadcrumb from '../../components/Breadcrumb.astro';
 import Photo from '../../components/Photo.astro';
 import PostCard from '../../components/PostCard.astro';
 import Newsletter from '../../components/Newsletter.astro';
@@ -24,7 +23,6 @@ const description = (post.body ?? '').replace(/\s+/g, ' ').trim().slice(0, 155);
 <Base title={`${post.data.title} | Blog TMR Fisioterapia`} description={description} current={routes.blog}>
   <article>
     <header class="post-head container">
-      <Breadcrumb items={[{ label: 'Início', href: routes.home }, { label: 'Blog', href: routes.blog }, { label: post.data.category }]} />
       <p class="label">{post.data.category}</p>
       <h1 class="post-title h-blue">{post.data.title}</h1>
       <p class="meta">Por {post.data.author} · <time datetime={post.data.date.toISOString().slice(0, 10)}>{dateLabel}</time> · {minutes} min de leitura</p>
@@ -60,7 +58,7 @@ const description = (post.body ?? '').replace(/\s+/g, ' ').trim().slice(0, 155);
 </Base>
 
 <style>
-  .post-head { max-width: calc(720px + var(--gutter) * 2); display: grid; gap: 12px; padding-top: 24px; }
+  .post-head { max-width: calc(720px + var(--gutter) * 2); display: grid; gap: 12px; padding-top: 40px; }
   .post-title { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.125rem); line-height: 1.2; }
   .meta { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
   .post-body { max-width: calc(640px + var(--gutter) * 2); padding-block: 40px 64px; display: grid; gap: 32px; }

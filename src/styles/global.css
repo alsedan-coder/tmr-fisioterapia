@@ -146,3 +146,17 @@ button { font: inherit; color: inherit; }
 .stack { display: grid; gap: 16px; align-content: start; }
 .stack > p:not(.label) { font-size: 16px; max-width: 68ch; }
 .on-dark .h-blue { color: var(--surface); }
+
+/* Conteúdo logo depois de uma abertura compacta (blog, contato) */
+.section--after-compact { padding-top: 32px; }
+
+/* Transição suave entre páginas (View Transitions do navegador, sem JavaScript).
+   Navegadores sem suporte trocam de página normalmente. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 0.25s ease-out both page-out; }
+::view-transition-new(root) { animation: 0.35s ease-out 0.05s both page-in; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}

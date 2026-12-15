@@ -74,7 +74,8 @@ const faq = [
   <!-- Sobre nós -->
   <section class="section about on-dark" aria-labelledby="about-title">
     <div class="container about__grid">
-      <div>
+      <div class="about__intro">
+        <Photo caption="Foto: a clínica" ratio="4 / 3" class="about__photo" />
         <p class="about__label">Sobre nós</p>
         <h2 id="about-title" class="h2">Experiência clínica, cuidado e conhecimento baseado em evidências científicas</h2>
       </div>
@@ -209,6 +210,7 @@ const faq = [
   /* Sobre nós */
   .about { background: var(--black); }
   .about__grid { display: grid; gap: 20px; }
+  .about :global(.about__photo) { margin-bottom: 24px; }
   .about__label {
     font-family: var(--font-display);
     font-weight: 700;
@@ -220,6 +222,7 @@ const faq = [
   .about__text { display: grid; gap: 20px; font-size: 17px; line-height: 1.5; }
   @media (min-width: 1024px) {
     .about__grid { grid-template-columns: 1fr 1fr; gap: 96px; align-items: center; }
+    .about :global(.about__photo) { max-width: 460px; }
     .about__text { max-width: 470px; }
   }
 

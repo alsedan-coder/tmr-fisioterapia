@@ -66,6 +66,7 @@ const isCurrent = (href: string) => (href === '/' ? current === '/' : current.st
 
 <style>
   .header {
+    view-transition-name: site-header;
     position: fixed;
     inset: 0 0 auto 0;
     z-index: 50;
@@ -137,7 +138,7 @@ const isCurrent = (href: string) => (href === '/' ? current === '/' : current.st
       border-bottom: 2px solid transparent;
     }
     .nav a:hover, .nav a[aria-current='page'] { border-bottom-color: var(--orange-600); }
-    .header__cta { display: inline-flex; margin-left: auto; font-size: 15px; min-height: 44px; padding: 0 18px; }
+    .header__cta { display: inline-flex; margin-left: 32px; font-size: 15px; min-height: 44px; padding: 0 18px; }
     .menu-btn { display: none; }
   }
 

@@ -20,7 +20,6 @@ const { t } = Astro.props as { t: Treatment };
 <Base title={t.metaTitle} description={t.metaDescription} current="/tratamentos">
   <RegionBar active={t.activeRegions} />
   <PageHero
-    crumbs={[{ label: 'Início', href: routes.home }, { label: 'Tratamentos', href: routes.coluna }, { label: t.name }]}
     label={t.label}
     title={t.title}
     lead={t.lead}

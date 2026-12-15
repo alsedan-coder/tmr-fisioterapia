@@ -15,13 +15,13 @@ const categories = ['Coluna', 'Esporte', 'VIVA 50+', 'Movimento'];
   current={routes.blog}
 >
   <PageHero
-    crumbs={[{ label: 'Início', href: routes.home }, { label: 'Blog' }]}
+    variant="compact"
     label="Blog"
     title="Conteúdo para cuidar do corpo"
     lead="Textos sobre dor, movimento, esporte e longevidade, escritos pela equipe da TMR."
   />
 
-  <section class="section" aria-label="Posts">
+  <section class="section section--after-compact" aria-label="Posts">
     <div class="container">
       <div class="filters no-scrollbar" role="group" aria-label="Filtrar por assunto" data-filters>
         <button type="button" aria-pressed="true" data-filter="">Todos</button>

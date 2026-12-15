@@ -1,39 +1,55 @@
 ---
-// Abertura das páginas internas: migalhas, rótulo, título, texto, botões e foto opcional.
-import Breadcrumb from './Breadcrumb.astro';
+// Abertura das páginas internas.
+// - default: fundo claro, texto e foto opcional ao lado (tratamentos)
+// - compact: sem faixa de fundo, título menor e colado ao conteúdo (blog, contato)
+// - image: foto de fundo em largura total, com sombra à esquerda para ler o texto (sobre)
 import Photo from './Photo.astro';
 
 interface Props {
-  crumbs: { label: string; href?: string }[];
   label: string;
   title: string;
   lead: string;
   photo?: string;
+  variant?: 'default' | 'compact' | 'image';
   actions?: { label: string; href: string; kind: 'dark' | 'outline'; external?: boolean }[];
 }
-const { crumbs, label, title, lead, photo, actions = [] } = Astro.props;
+const { label, title, lead, photo, variant = 'default', actions = [] } = Astro.props;
 ---
-<section class:list={['page-hero tone-warm', { 'has-photo': photo }]}>
-  <div class="container page-hero__grid">
-    <div class="stack">
-      <Breadcrumb items={crumbs} />
-      <p class="label">{label}</p>
-      <h1 class="page-hero__title h-blue">{title}</h1>
-      <p class="page-hero__lead">{lead}</p>
-      {actions.length > 0 && (
-        <div class="page-hero__actions">
-          {actions.map((a) => (
-            <a class:list={['btn btn--block-mobile', a.kind === 'dark' ? 'btn--dark' : 'btn--outline']} href={a.href} {...(a.external ? { rel: 'noopener', target: '_blank' } : {})}>{a.label}</a>
-          ))}
-        </div>
-      )}
+{variant === 'image' ? (
+  <section class="page-hero page-hero--image on-dark">
+    <div class="page-hero__bg" role="img" aria-label={photo}>
+      <span class="page-hero__bg-tag">{photo}</span>
     </div>
-    {photo && <Photo caption={photo} ratio="408 / 330" />}
-  </div>
-</section>
+    <div class="container page-hero__content">
+      <div class="stack">
+        <p class="label">{label}</p>
+        <h1 class="page-hero__title">{title}</h1>
+        <p class="page-hero__lead">{lead}</p>
+      </div>
+    </div>
+  </section>
+) : (
+  <section class:list={['page-hero', `page-hero--${variant}`, { 'tone-warm': variant === 'default', 'has-photo': photo }]}>
+    <div class="container page-hero__grid">
+      <div class="stack">
+        <p class="label">{label}</p>
+        <h1 class="page-hero__title h-blue">{title}</h1>
+        <p class="page-hero__lead">{lead}</p>
+        {actions.length > 0 && (
+          <div class="page-hero__actions">
+            {actions.map((a) => (
+              <a class:list={['btn btn--block-mobile', a.kind === 'dark' ? 'btn--dark' : 'btn--outline']} href={a.href} {...(a.external ? { rel: 'noopener', target: '_blank' } : {})}>{a.label}</a>
+            ))}
+          </div>
+        )}
+      </div>
+      {photo && <Photo caption={photo} ratio="408 / 330" />}
+    </div>
+  </section>
+)}
 
 <style>
-  .page-hero { padding-block: 24px 48px; }
+  .page-hero { padding-block: 32px 48px; }
   .page-hero__grid { display: grid; gap: 32px; }
   .page-hero .stack { gap: 12px; }
   .page-hero__title {
@@ -44,9 +60,61 @@ const { crumbs, label, title, lead, photo, actions = [] } = Astro.props;
   }
   .page-hero__lead { font-size: 16px; line-height: 1.6; max-width: 62ch; }
   .page-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+
+  /* Compacta: o título fica perto do conteúdo que vem logo abaixo */
+  .page-hero--compact { padding-block: 32px 0; }
+  .page-hero--compact .page-hero__title { font-size: var(--fs-h2); }
+  .page-hero--compact .stack { gap: 8px; }
+
+  /* Foto de fundo: sombra escura à esquerda para o texto, foto livre à direita */
+  .page-hero--image {
+    position: relative;
+    isolation: isolate;
+    min-height: 360px;
+    display: flex;
+    align-items: center;
+    padding-block: 48px 72px;
+    background: var(--navy-900);
+  }
+  .page-hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: var(--blue-50);
+    background-size: cover;
+    background-position: center right;
+  }
+  .page-hero--image::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    /* Celular: o texto fica sobre toda a foto, então a sombra cobre tudo */
+    background: linear-gradient(180deg, rgba(22, 22, 22, 0.55) 0%, rgba(22, 22, 22, 0.85) 100%);
+  }
+  .page-hero__bg-tag {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1;
+    padding: 4px 12px;
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: var(--radius-pill);
+    font-size: 14px;
+  }
+  .page-hero__content { position: relative; width: 100%; }
+  .page-hero--image .page-hero__title { color: var(--surface); max-width: 640px; }
+  .page-hero--image .page-hero__lead { max-width: 52ch; }
+
   @media (min-width: 1024px) {
-    .page-hero { padding-block: 40px 64px; }
+    .page-hero { padding-block: 48px 64px; }
     .page-hero.has-photo .page-hero__grid { grid-template-columns: 1fr 408px; gap: 64px; align-items: center; }
     .page-hero__title { max-width: 720px; }
+    .page-hero--compact { padding-block: 40px 0; }
+    .page-hero--image { min-height: 440px; padding-block: 72px; }
+    .page-hero--image::before {
+      background: linear-gradient(90deg, rgba(22, 22, 22, 0.9) 0%, rgba(22, 22, 22, 0.75) 38%, rgba(22, 22, 22, 0) 70%);
+    }
   }
 </style>

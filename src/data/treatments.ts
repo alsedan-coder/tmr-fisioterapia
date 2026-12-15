@@ -135,7 +135,7 @@ export const treatments: Treatment[] = [
     primary: { label: 'Agende sua avaliação', href: routes.contato },
     activeRegions: ['Atendimento online'],
     sections: [
-      { type: 'text', label: 'Para quem é', title: 'Quando o online é indicado', paragraphs: [
+      { type: 'split', tone: 'white', photoSide: 'right', label: 'Para quem é', title: 'Quando o online é indicado', photo: 'Foto: Thiago atendendo online', paragraphs: [
         'A indicação depende de avaliação profissional e da possibilidade de realizar o acompanhamento com segurança nesse formato.',
         'Plataforma de atendimento: a confirmar com a clínica.',
       ] },
