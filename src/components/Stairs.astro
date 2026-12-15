@@ -72,7 +72,7 @@ const steps = [
     gap: 4px;
   }
   .step--2 { margin-left: 24px; }
-  .step--3 { margin-left: 48px; margin-top: 122px; }
+  .step--3 { margin-left: 48px; margin-top: 116px; }
   .step__n, .step__title {
     font-family: var(--font-display);
     font-weight: 600;
@@ -90,18 +90,18 @@ const steps = [
 
   /* Pessoa: os três desenhos na mesma escala, pés alinhados embaixo à direita */
   .stairs__hexa {
-    --k: 0.3;
+    --k: 0.28;
     position: absolute;
     left: 0;
     top: 0;
-    width: calc(212px * var(--k));
-    height: calc(393px * var(--k));
+    width: calc(260px * var(--k));
+    height: calc(399px * var(--k));
     transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
   }
   .stairs__hexa :global(.person) { position: absolute; right: 0; bottom: 0; height: auto; opacity: 0; transition: opacity 0.35s ease; }
-  .stairs__hexa :global(.person--1) { width: calc(182px * var(--k)); }
-  .stairs__hexa :global(.person--2) { width: calc(131px * var(--k)); }
-  .stairs__hexa :global(.person--3) { width: calc(212px * var(--k)); }
+  .stairs__hexa :global(.person--1) { width: calc(209px * var(--k)); }
+  .stairs__hexa :global(.person--2) { width: calc(214px * var(--k)); }
+  .stairs__hexa :global(.person--3) { width: calc(260px * var(--k)); }
   [data-state='1'] :global(.person--1), [data-state='2'] :global(.person--2), [data-state='3'] :global(.person--3) { opacity: 1; }
 
   @media (min-width: 1024px) {
@@ -117,6 +117,6 @@ const steps = [
     .step--2 { min-height: 219px; }
     .step--3 { min-height: 244px; }
     .step__n { font-size: 28px; }
-    .stairs__hexa { --k: 0.38; }
+    .stairs__hexa { --k: 0.36; }
   }
 </style>

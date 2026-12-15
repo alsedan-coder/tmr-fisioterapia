@@ -37,7 +37,7 @@ Programador: Alan. Leia este arquivo inteiro antes de mexer no código.
 
 ## Visual
 
-- Escada do "Como funciona": a pessoa (homem de uns 50 anos, desenho simples, de perfil para a direita) em `src/components/Person.astro`. O Hexa saiu em 15/12.
+- Escada do "Como funciona": a pessoa (homem de uns 50 anos, cabelo preso e barba grisalha, traço branco simples, de perfil para a direita) em `src/components/Person.astro`. O Hexa saiu em 15/12.
 - Fontes: só Montserrat (títulos, rótulos, botões) e Nunito Sans (texto). Montserrat Alternates não é usada.
 - Azul e preto na base, laranja só em detalhes. Rodapé sempre preto.
 - Botões com cantos de 6 px (decisão de 15/12: vale o Figma, não a pílula).
