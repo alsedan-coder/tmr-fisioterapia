@@ -1,0 +1,27 @@
+---
+import SectionHead from './SectionHead.astro';
+import { howSteps } from '../data/treatments';
+---
+<section class="section tone-warm" aria-labelledby="how-title">
+  <div class="container">
+    <SectionHead label="Como funciona" title="O cuidado começa pela escuta" id="how-title" />
+    <ol class="how-cards">
+      {howSteps.map((s) => (
+        <li>
+          <span class="n">{s.n}</span>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .how-cards { display: grid; gap: 16px; }
+  .how-cards li { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: grid; gap: 8px; align-content: start; }
+  .n { font-family: var(--font-display); font-weight: 600; font-size: 32px; line-height: 1; color: var(--blue-600); margin-bottom: 12px; }
+  .how-cards h3 { font-family: var(--font-display); font-weight: 600; font-size: 18px; line-height: 1.3; color: var(--blue-600); }
+  .how-cards p { font-size: 16px; }
+  @media (min-width: 1024px) { .how-cards { grid-template-columns: repeat(3, 1fr); } }
+</style>

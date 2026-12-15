@@ -1,0 +1,80 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Photo from '../../components/Photo.astro';
+import PostCard from '../../components/PostCard.astro';
+import Newsletter from '../../components/Newsletter.astro';
+import { routes } from '../../data/site';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post, related: posts.filter((p) => p.id !== post.id).slice(0, 3) },
+  }));
+}
+const { post, related } = Astro.props as { post: CollectionEntry<'blog'>; related: CollectionEntry<'blog'>[] };
+const { Content } = await render(post);
+const words = (post.body ?? '').split(/\s+/).filter(Boolean).length;
+const minutes = Math.max(1, Math.round(words / 200));
+const dateLabel = post.data.date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const description = (post.body ?? '').replace(/\s+/g, ' ').trim().slice(0, 155);
+---
+<Base title={`${post.data.title} | Blog TMR Fisioterapia`} description={description} current={routes.blog}>
+  <article>
+    <header class="post-head container">
+      <Breadcrumb items={[{ label: 'Início', href: routes.home }, { label: 'Blog', href: routes.blog }, { label: post.data.category }]} />
+      <p class="label">{post.data.category}</p>
+      <h1 class="post-title h-blue">{post.data.title}</h1>
+      <p class="meta">Por {post.data.author} · <time datetime={post.data.date.toISOString().slice(0, 10)}>{dateLabel}</time> · {minutes} min de leitura</p>
+      <Photo caption="Imagem de capa do post" ratio="464 / 243" />
+    </header>
+
+    <div class="post-body container">
+      <div class="prose"><Content /></div>
+      <aside class="author" aria-label="Sobre o autor">
+        <span class="author__avatar" aria-hidden="true"></span>
+        <div>
+          <p class="author__name">Thiago Rodriguez</p>
+          <p class="small">Fisioterapeuta esportivo, osteopata e mestre em Gerontologia (UFSCar).</p>
+        </div>
+      </aside>
+    </div>
+  </article>
+
+  {related.length > 0 && (
+    <section class="section tone-warm" aria-labelledby="related-title">
+      <div class="container">
+        <h2 id="related-title" class="h2 h-blue related-title">Leia também</h2>
+        <ul class="related">
+          {related.map((p) => <li><PostCard title={p.data.title} date={p.data.date} href={`/blog/${p.id}`} /></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container"><Newsletter /></div>
+  </section>
+</Base>
+
+<style>
+  .post-head { max-width: calc(720px + var(--gutter) * 2); display: grid; gap: 12px; padding-top: 24px; }
+  .post-title { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.125rem); line-height: 1.2; }
+  .meta { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+  .post-body { max-width: calc(640px + var(--gutter) * 2); padding-block: 40px 64px; display: grid; gap: 32px; }
+  .prose :global(p) { font-size: 17px; line-height: 1.7; margin-bottom: 16px; }
+  .prose :global(h2) { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h2); line-height: 1.2; color: var(--blue-600); margin: 32px 0 12px; }
+  .prose :global(h3) { font-family: var(--font-display); font-weight: 600; font-size: 20px; margin: 24px 0 8px; }
+  .prose :global(img) { border-radius: var(--radius-md); margin-block: 16px; }
+  .prose :global(ul), .prose :global(ol) { padding-left: 1.25em; margin-bottom: 16px; list-style: revert; }
+  .prose :global(li) { font-size: 17px; line-height: 1.7; }
+  .author { display: flex; gap: 16px; align-items: center; padding: 20px; background: var(--sand); border-radius: var(--radius-md); }
+  .author__avatar { flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--blue-50); }
+  .author__name { font-family: var(--font-display); font-weight: 600; font-size: 18px; color: var(--blue-600); }
+  .related-title { margin-bottom: 24px; }
+  .related { display: grid; gap: 32px 20px; }
+  @media (min-width: 640px) { .related { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .related { grid-template-columns: repeat(3, 1fr); } }
+</style>

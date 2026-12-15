@@ -1,0 +1,308 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import HeroBanner from '../components/HeroBanner.astro';
+import PainMap from '../components/PainMap.astro';
+import Photo from '../components/Photo.astro';
+import Stairs from '../components/Stairs.astro';
+import Testimonials from '../components/Testimonials.astro';
+import PostCard from '../components/PostCard.astro';
+import Newsletter from '../components/Newsletter.astro';
+import Faq from '../components/Faq.astro';
+import Spine from '../components/Spine.astro';
+import { routes, bookingHref } from '../data/site';
+
+const posts = (await getCollection('blog'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+
+const treatments = [
+  { photo: 'Foto: atendimento de coluna', title: 'Dor na coluna', text: 'Tratamento estruturado para dores recorrentes na cervical ou na lombar, incluindo hérnias e protrusões discais, com osteopatia e reabilitação.', link: 'Ver tratamento', href: routes.coluna },
+  { photo: 'Foto: Thiago com atletas', title: 'Atletas e esporte', text: 'Prevenção de lesões, preparação para competições, Recovery e retorno progressivo ao esporte.', link: 'Ver tratamento', href: routes.esporte },
+  { photo: 'Foto: grupo VIVA 50+', title: 'VIVA 50+', text: 'Programa em pequenos grupos para manter o corpo ativo, o equilíbrio e a autonomia ao longo dos anos.', link: 'Conhecer o programa', href: routes.viva },
+];
+
+// Perguntas provisórias: as finais virão do destaque "Perguntas" do Instagram da clínica.
+const faq = [
+  { q: 'Como começa o atendimento?', a: 'Com uma avaliação individualizada, para compreender suas necessidades, identificar suas limitações e definir o tratamento mais adequado aos seus objetivos.', open: true },
+  { q: 'O atendimento pode ser online?', a: 'Resposta a confirmar com a clínica.' },
+  { q: 'Como funciona o VIVA 50+?', a: 'Resposta a confirmar com a clínica.' },
+  { q: 'Pergunta do Instagram (a definir)', a: 'Resposta a confirmar com a clínica.' },
+];
+---
+<Base
+  title="TMR Fisioterapia | Fisioterapia e osteopatia em Campinas"
+  description="Fisioterapia e osteopatia em Campinas com Thiago Rodriguez. O atendimento começa com uma avaliação individualizada para definir o tratamento mais adequado aos seus objetivos."
+  current="/"
+>
+  <!-- Abertura -->
+  <section class="hero on-dark" aria-labelledby="hero-title">
+    <div class="container hero__grid">
+      <div class="hero__text">
+        <p class="label">Fisioterapia e osteopatia em Campinas</p>
+        <h1 id="hero-title" class="display">Cuidado da dor e recuperação do movimento</h1>
+        <p class="hero__lead">A dor e as limitações físicas podem atrapalhar o trabalho, o esporte e o dia a dia. Na TMR, o atendimento começa com uma avaliação individualizada para definir o tratamento mais adequado aos seus objetivos.</p>
+        <div class="hero__actions">
+          <a class="btn btn--light btn--block-mobile" href={bookingHref}>Agende sua avaliação</a>
+          <a class="btn btn--outline-light btn--block-mobile" href="#tratamentos">Conheça os tratamentos</a>
+        </div>
+      </div>
+      <HeroBanner />
+    </div>
+  </section>
+
+  <!-- Especialidades e serviços -->
+  <section class="section specialties" id="tratamentos" aria-labelledby="spec-title">
+    <div class="container">
+      <h2 id="spec-title" class="intro">Seja para cuidar da coluna, preparar o corpo para os desafios do esporte ou preservar a autonomia ao longo da vida, o atendimento é direcionado às particularidades de cada paciente.</h2>
+      <PainMap />
+      <ul class="treatments">
+        {treatments.map((t) => (
+          <li class="treat">
+            <Photo caption={t.photo} ratio="244 / 144" class="treat__photo" />
+            <div class="treat__body">
+              <h3 class="h3"><a href={t.href}>{t.title}</a></h3>
+              <p>{t.text}</p>
+              <span class="link-arrow" aria-hidden="true">{t.link} →</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Sobre nós -->
+  <section class="section about on-dark" aria-labelledby="about-title">
+    <div class="container about__grid">
+      <div>
+        <p class="about__label">Sobre nós</p>
+        <h2 id="about-title" class="h2">Experiência clínica, cuidado e conhecimento baseado em evidências científicas</h2>
+      </div>
+      <div class="about__text">
+        <p>Com mais de 15 anos de experiência em reabilitação e no cuidado das dores na coluna, aprendemos que cada pessoa tem uma história, necessidades e objetivos próprios. Por isso, o tratamento precisa considerar muito mais do que a queixa apresentada.</p>
+        <p>Após a avaliação, definimos junto ao paciente a conduta mais adequada para o seu caso, com acompanhamento profissional e estratégias baseadas em evidências científicas. Nosso objetivo é contribuir para o controle da dor, a recuperação da funcionalidade e a participação ativa do paciente em seu processo de cuidado.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quem lidera -->
+  <section class="section leader" aria-labelledby="leader-title">
+    <div class="container leader__grid">
+      <Photo caption="Foto: Thiago Rodriguez" ratio="408 / 497" class="leader__photo" />
+      <div class="leader__text">
+        <p class="label">Quem lidera nossa clínica</p>
+        <h2 id="leader-title" class="h2">Thiago Rodriguez</h2>
+        <p>Fisioterapeuta esportivo, osteopata e mestre em Gerontologia pela Universidade Federal de São Carlos (UFSCar). Com mais de 15 anos de experiência em reabilitação, já acompanhou centenas de pacientes em seus processos de recuperação.</p>
+        <p>Entusiasta do esporte e do movimento, acredita na importância da atividade física e de abordagens terapêuticas não invasivas no cuidado da dor e na recuperação da funcionalidade. Sua experiência como atleta amplia sua compreensão sobre as exigências do esporte, a prevenção de lesões e os desafios da recuperação.</p>
+        <ul class="facts">
+          <li><strong>Professor</strong><span>de pós-graduação</span></li>
+          <li><strong>Doutorando</strong><span>na UFSCar</span></li>
+        </ul>
+        <a class="btn btn--outline btn--block-mobile" href={routes.sobre}>Conheça a trajetória</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Como funciona -->
+  <section class="section how on-dark" aria-labelledby="how-title">
+    <div class="container">
+      <p class="label">Como funciona</p>
+      <h2 id="how-title" class="h2">O cuidado começa pela escuta</h2>
+      <Stairs />
+    </div>
+  </section>
+
+  <!-- Depoimentos -->
+  <section class="section testimonials" aria-labelledby="testi-title">
+    <h2 id="testi-title" class="band">O que dizem os pacientes</h2>
+    <Testimonials />
+  </section>
+
+  <!-- Blog e newsletter -->
+  <section class="section blog" aria-labelledby="blog-title">
+    <div class="container">
+      <div class="blog__head">
+        <div>
+          <p class="label">Blog</p>
+          <h2 id="blog-title" class="h2">Conteúdo para cuidar do corpo</h2>
+        </div>
+        <a class="link-arrow blog__all" href={routes.blog}>Ver todos os posts</a>
+      </div>
+      <div class="blog__grid">
+        {posts.map((p) => <PostCard title={p.data.title} date={p.data.date} href={`/blog/${p.id}`} />)}
+      </div>
+      <a class="btn btn--outline blog__all-mobile" href={routes.blog}>Ver todos os posts</a>
+      <div class="blog__news">
+        <Newsletter />
+      </div>
+    </div>
+  </section>
+
+  <!-- Perguntas frequentes -->
+  <section class="section faq-section" aria-labelledby="faq-title">
+    <div class="container faq__grid">
+      <div class="faq__intro">
+        <p class="label">Perguntas frequentes</p>
+        <h2 id="faq-title" class="h2">Dúvidas comuns antes da primeira consulta</h2>
+      </div>
+      <Faq items={faq} />
+    </div>
+  </section>
+
+  <!-- Encerramento -->
+  <section class="section closing" aria-labelledby="closing-title">
+    <div class="container closing__inner">
+      <Spine lit={5} scale={1.5} />
+      <h2 id="closing-title" class="h2">Cuidar do corpo é investir na sua capacidade de continuar fazendo o que é importante para você</h2>
+      <p>Direcionamos o tratamento de acordo com suas necessidades, com conhecimento, atenção e respeito à sua individualidade.</p>
+      <a class="btn btn--navy" href={bookingHref}>Agende sua avaliação</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Abertura */
+  .hero { background: var(--navy-900); padding-block: 32px 40px; }
+  .hero__grid { display: grid; gap: 32px; }
+  .hero__text { display: grid; gap: 16px; align-content: start; }
+  .hero__lead { font-size: 16px; line-height: 1.6; max-width: 62ch; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  @media (min-width: 1024px) {
+    .hero { padding-block: 24px 48px; }
+    .hero__grid { grid-template-columns: 510px 456px; justify-content: space-between; align-items: start; }
+    .hero__text { padding-top: 16px; }
+  }
+
+  /* Especialidades */
+  .intro {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 1.3;
+    text-align: center;
+    max-width: 1000px;
+    margin: 0 auto 32px;
+  }
+  .treatments { display: grid; gap: 24px; margin-top: 40px; }
+  .treat {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .treat :global(.treat__photo) { border-radius: 0; }
+  .treat__body { padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .treat__body p { font-size: 16px; flex: 1; }
+  .treat h3 a { text-decoration: none; }
+  .treat h3 a::after { content: ''; position: absolute; inset: 0; }
+  .treat:hover { border-color: var(--black); }
+  @media (min-width: 640px) {
+    .treatments { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 1024px) {
+    .intro { font-size: 22px; }
+    .treatments { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  }
+
+  /* Sobre nós */
+  .about { background: var(--black); }
+  .about__grid { display: grid; gap: 20px; }
+  .about__label {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 20px;
+    text-transform: uppercase;
+    color: var(--orange-500);
+    margin-bottom: 8px;
+  }
+  .about__text { display: grid; gap: 20px; font-size: 17px; line-height: 1.5; }
+  @media (min-width: 1024px) {
+    .about__grid { grid-template-columns: 1fr 1fr; gap: 96px; align-items: center; }
+    .about__text { max-width: 470px; }
+  }
+
+  /* Quem lidera */
+  .leader__grid { display: grid; gap: 24px; }
+  .leader__text { display: grid; gap: 16px; align-content: start; }
+  .leader__text > p:not(.label) { font-size: 16px; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-block: 8px; }
+  .facts li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 12px;
+    border-top: 1px solid var(--orange-500);
+  }
+  .facts strong { font-family: var(--font-display); font-weight: 600; font-size: 16px; }
+  .facts span { font-size: 14px; color: var(--muted); }
+  .leader__text .btn { justify-self: start; }
+  @media (min-width: 1024px) {
+    .leader__grid { grid-template-columns: 408px 1fr; gap: 68px; }
+  }
+
+  /* Como funciona */
+  .how { background: var(--navy-900); }
+  .how .h2 { margin-top: 8px; margin-bottom: 24px; }
+  /* No desktop a seção inteira cabe numa tela de 1366 x 625 abaixo do cabeçalho */
+  @media (min-width: 1024px) {
+    .how { padding-block: 40px 48px; }
+    .how .h2 { margin-bottom: 0; }
+  }
+
+  /* Depoimentos */
+  .band {
+    width: fit-content;
+    max-width: calc(100% - var(--gutter) * 2);
+    margin: 0 auto 32px;
+    padding: 10px 24px;
+    background: var(--orange-600);
+    color: var(--surface);
+    border-radius: 10px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 1.3;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  @media (min-width: 1024px) {
+    .band { font-size: 27px; padding: 10px 72px; letter-spacing: 0.02em; }
+  }
+
+  /* Blog */
+  .blog { background: var(--surface-warm); }
+  .blog__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
+  .blog__head .h2 { margin-top: 8px; }
+  .blog__all { display: none; }
+  .blog__grid { display: grid; gap: 32px; }
+  .blog__all-mobile { width: 100%; margin-top: 32px; }
+  .blog__news { margin-top: 48px; }
+  @media (min-width: 640px) {
+    .blog__grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 1024px) {
+    .blog__all { display: inline-flex; }
+    .blog__all-mobile { display: none; }
+    .blog__grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .blog__news { margin-top: 64px; }
+  }
+
+  /* Perguntas frequentes */
+  .faq__grid { display: grid; gap: 24px; }
+  .faq__intro { display: grid; gap: 8px; align-content: start; }
+  @media (min-width: 1024px) {
+    .faq__grid { grid-template-columns: 340px 1fr; gap: 64px; }
+  }
+
+  /* Encerramento */
+  .closing { background: var(--surface-warm); }
+  .closing__inner { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 24px; }
+  .closing__inner .h2 { max-width: 720px; }
+  .closing__inner p { max-width: 520px; font-size: 16px; }
+  @media (min-width: 1024px) {
+    .closing { padding-block: 48px 96px; }
+  }
+</style>

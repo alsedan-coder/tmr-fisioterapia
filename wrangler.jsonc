@@ -1,0 +1,10 @@
+// Configuração da Cloudflare (Workers com arquivos estáticos).
+// O site é gerado em ./dist pelo "npm run build" e publicado como está.
+{
+  "name": "tmr-fisioterapia",
+  "compatibility_date": "2026-12-15",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

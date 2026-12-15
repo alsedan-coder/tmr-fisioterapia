@@ -1,0 +1,163 @@
+---
+import { painRegions, bookingHref } from '../data/site';
+
+// Posição dos pontos no desenho (caixa de 357 x 459 do Figma) e lado da etiqueta.
+const spots: Record<string, { x: number; y: number; side: 'left' | 'right' }> = {
+  Pescoço: { x: 178.5, y: 81.5, side: 'left' },
+  Ombro: { x: 240.5, y: 104.5, side: 'right' },
+  Lombar: { x: 178.5, y: 223.5, side: 'left' },
+  Joelho: { x: 155.5, y: 338.5, side: 'left' },
+  Tornozelo: { x: 200.5, y: 424.5, side: 'right' },
+};
+const pct = (v: number, total: number) => `${((v / total) * 100).toFixed(2)}%`;
+---
+<div class="pain">
+  <div class="pain__map">
+    <svg class="pain__body" viewBox="0 0 225 449" aria-hidden="true">
+      <g fill="#E8EDF5" stroke="#D3DBE8" stroke-width="1.7">
+        <path d="M112.2 69.19C127.692 69.19 140.25 56.6316 140.25 41.14C140.25 25.6484 127.692 13.09 112.2 13.09C96.7084 13.09 84.15 25.6484 84.15 41.14C84.15 56.6316 96.7084 69.19 112.2 69.19Z"/>
+        <path d="M114.07 65.45H110.33C105.166 65.45 100.98 69.6361 100.98 74.8V80.41C100.98 85.5739 105.166 89.76 110.33 89.76H114.07C119.234 89.76 123.42 85.5739 123.42 80.41V74.8C123.42 69.6361 119.234 65.45 114.07 65.45Z"/>
+        <path d="M119.68 86.02H104.72C83.0318 86.02 65.45 103.602 65.45 125.29V207.57C65.45 229.258 83.0318 246.84 104.72 246.84H119.68C141.368 246.84 158.95 229.258 158.95 207.57V125.29C158.95 103.602 141.368 86.02 119.68 86.02Z"/>
+        <path d="M61.71 106.59C61.71 99.3606 55.8494 93.5 48.62 93.5C41.3906 93.5 35.53 99.3606 35.53 106.59V233.75C35.53 240.979 41.3906 246.84 48.62 246.84C55.8494 246.84 61.71 240.979 61.71 233.75V106.59Z"/>
+        <path d="M188.87 106.59C188.87 99.3606 183.009 93.5 175.78 93.5C168.551 93.5 162.69 99.3606 162.69 106.59V233.75C162.69 240.979 168.551 246.84 175.78 246.84C183.009 246.84 188.87 240.979 188.87 233.75V106.59Z"/>
+        <path d="M108.46 252.45C108.46 242.122 100.088 233.75 89.76 233.75C79.4323 233.75 71.06 242.122 71.06 252.45V415.14C71.06 425.468 79.4323 433.84 89.76 433.84C100.088 433.84 108.46 425.468 108.46 415.14V252.45Z"/>
+        <path d="M153.34 252.45C153.34 242.122 144.968 233.75 134.64 233.75C124.312 233.75 115.94 242.122 115.94 252.45V415.14C115.94 425.468 124.312 433.84 134.64 433.84C144.968 433.84 153.34 425.468 153.34 415.14V252.45Z"/>
+      </g>
+    </svg>
+    {painRegions.map((r) => {
+      const s = spots[r.name];
+      return (
+        <a class:list={['spot', `spot--${s.side}`]} href={r.href} aria-label={r.label} style={`left:${pct(s.x, 357)};top:${pct(s.y, 459)}`}>
+          <span class="spot__dot" aria-hidden="true"></span>
+          <span class="spot__tag" aria-hidden="true">{r.name}</span>
+        </a>
+      );
+    })}
+  </div>
+
+  <div class="pain__text">
+    <h2 class="h2">Onde você sente dor?</h2>
+    <p>Toque na região para conhecer o tratamento indicado. A avaliação confirma o melhor caminho para o seu caso.</p>
+    <ul class="regions">
+      {painRegions.map((r) => (
+        <li>
+          <a class="region" href={r.href}>
+            <span class="region__text"><strong>{r.name}</strong><span>{r.text}</span></span>
+            <span class="region__arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+      <li>
+        <a class="region region--dark" href={bookingHref}>
+          <span class="region__text"><strong>Não sei dizer</strong><span>Agende uma avaliação e descubra o melhor caminho</span></span>
+          <span class="region__arrow" aria-hidden="true">→</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<style>
+  .pain {
+    background: var(--surface-warm);
+    border-radius: var(--radius-lg);
+    padding: 24px 16px;
+    display: grid;
+    gap: 16px;
+  }
+  .pain__text { display: grid; gap: 12px; align-content: start; }
+  .pain__text > p { font-size: 16px; }
+
+  .pain__map {
+    position: relative;
+    width: 100%;
+    max-width: 357px;
+    aspect-ratio: 357 / 459;
+    margin-inline: auto;
+    order: 0;
+  }
+  .pain__body {
+    position: absolute;
+    left: 18.5%;
+    top: 0.65%;
+    width: 62.75%;
+    height: auto;
+  }
+  .spot {
+    position: absolute;
+    width: var(--tap);
+    height: var(--tap);
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    text-decoration: none;
+  }
+  .spot__dot {
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: var(--orange-500);
+    box-shadow: 0 0 0 9px rgba(246, 140, 67, 0.18);
+    transition: transform 0.2s ease;
+  }
+  .spot:hover .spot__dot, .spot:focus-visible .spot__dot { transform: scale(1.2); }
+  .spot__tag {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 4px 12px;
+    background: var(--black);
+    color: var(--surface);
+    border-radius: var(--radius-pill);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .spot--left .spot__tag { right: 34px; }
+  .spot--right .spot__tag { left: 34px; }
+
+  .pain__text { order: -1; }
+  .pain__map { order: 0; }
+  .regions { order: 1; }
+
+  .regions { display: grid; gap: 8px; margin-top: 4px; }
+  .region {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    text-decoration: none;
+    transition: border-color 0.2s ease;
+  }
+  .region:hover { border-color: var(--black); }
+  .region__text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .region strong { font-family: var(--font-display); font-weight: 600; font-size: 16px; }
+  .region__text span { font-size: 14px; color: var(--muted); }
+  .region__arrow { font-family: var(--font-display); font-weight: 600; color: var(--orange-700); }
+  .region--dark { background: var(--black); border-color: var(--black); color: var(--surface); }
+  .region--dark .region__text span { color: var(--surface); }
+  .region--dark .region__arrow { color: var(--surface); }
+
+  /* Celular: texto, desenho e lista em pilha (o texto do título fica antes do desenho) */
+  @media (max-width: 1023px) {
+    .pain { grid-template-columns: 1fr; }
+    .pain__text { display: contents; }
+    .pain__text > .h2 { order: -2; }
+    .pain__text > p { order: -1; }
+    .pain__map { order: 0; max-width: 320px; }
+  }
+
+  @media (min-width: 1024px) {
+    .pain {
+      grid-template-columns: 357px 1fr;
+      gap: 48px 64px;
+      padding: 56px 56px 56px 72px;
+      align-items: center;
+    }
+    .pain__text { order: 0; }
+    .region { min-height: 60px; padding: 10px 16px; }
+  }
+</style>

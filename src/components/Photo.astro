@@ -1,0 +1,29 @@
+---
+// Espaço reservado para foto. Quando a foto chegar, troque por <Image> do Astro
+// com o arquivo em src/assets/fotos e um alt que descreva a cena.
+interface Props { caption: string; ratio?: string; class?: string }
+const { caption, ratio = '16 / 10', class: className } = Astro.props;
+---
+<div class:list={['photo', className]} style={`aspect-ratio:${ratio}`} role="img" aria-label={caption}>
+  <span class="photo__tag">{caption}</span>
+</div>
+
+<style>
+  .photo {
+    position: relative;
+    width: 100%;
+    background: var(--blue-50);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .photo__tag {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    padding: 4px 12px;
+    background: var(--surface);
+    border-radius: var(--radius-pill);
+    font-size: 14px;
+    color: var(--ink);
+  }
+</style>

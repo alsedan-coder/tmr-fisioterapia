@@ -1,0 +1,52 @@
+---
+// Abertura das páginas internas: migalhas, rótulo, título, texto, botões e foto opcional.
+import Breadcrumb from './Breadcrumb.astro';
+import Photo from './Photo.astro';
+
+interface Props {
+  crumbs: { label: string; href?: string }[];
+  label: string;
+  title: string;
+  lead: string;
+  photo?: string;
+  actions?: { label: string; href: string; kind: 'dark' | 'outline'; external?: boolean }[];
+}
+const { crumbs, label, title, lead, photo, actions = [] } = Astro.props;
+---
+<section class:list={['page-hero tone-warm', { 'has-photo': photo }]}>
+  <div class="container page-hero__grid">
+    <div class="stack">
+      <Breadcrumb items={crumbs} />
+      <p class="label">{label}</p>
+      <h1 class="page-hero__title h-blue">{title}</h1>
+      <p class="page-hero__lead">{lead}</p>
+      {actions.length > 0 && (
+        <div class="page-hero__actions">
+          {actions.map((a) => (
+            <a class:list={['btn btn--block-mobile', a.kind === 'dark' ? 'btn--dark' : 'btn--outline']} href={a.href} {...(a.external ? { rel: 'noopener', target: '_blank' } : {})}>{a.label}</a>
+          ))}
+        </div>
+      )}
+    </div>
+    {photo && <Photo caption={photo} ratio="408 / 330" />}
+  </div>
+</section>
+
+<style>
+  .page-hero { padding-block: 24px 48px; }
+  .page-hero__grid { display: grid; gap: 32px; }
+  .page-hero .stack { gap: 12px; }
+  .page-hero__title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.875rem, 1.5rem + 1.2vw, 2.3125rem);
+    line-height: 1.2;
+  }
+  .page-hero__lead { font-size: 16px; line-height: 1.6; max-width: 62ch; }
+  .page-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+  @media (min-width: 1024px) {
+    .page-hero { padding-block: 40px 64px; }
+    .page-hero.has-photo .page-hero__grid { grid-template-columns: 1fr 408px; gap: 64px; align-items: center; }
+    .page-hero__title { max-width: 720px; }
+  }
+</style>

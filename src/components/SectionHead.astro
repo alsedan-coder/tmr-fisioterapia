@@ -1,0 +1,14 @@
+---
+interface Props { label?: string; title: string; id?: string; tag?: 'h1' | 'h2' }
+const { label, title, id, tag = 'h2' } = Astro.props;
+const Tag = tag;
+---
+<div class="section-head">
+  {label && <p class="label">{label}</p>}
+  <Tag id={id} class="h2 h-blue">{title}</Tag>
+</div>
+
+<style>
+  .section-head { display: grid; gap: 8px; margin-bottom: 24px; }
+  @media (min-width: 1024px) { .section-head { margin-bottom: 32px; } }
+</style>

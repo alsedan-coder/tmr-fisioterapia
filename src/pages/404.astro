@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { routes } from '../data/site';
+---
+<Base title="Página não encontrada | TMR Fisioterapia" description="Esta página não existe." showProgress={false}>
+  <section class="section">
+    <div class="container stack nf">
+      <p class="label">Erro 404</p>
+      <h1 class="h2 h-blue">Esta página não foi encontrada</h1>
+      <p>O endereço pode ter mudado. Volte para o início ou fale com a clínica.</p>
+      <div class="actions">
+        <a class="btn btn--dark" href={routes.home}>Ir para o início</a>
+        <a class="btn btn--outline" href={routes.contato}>Contato</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { min-height: 50vh; align-content: center; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+</style>

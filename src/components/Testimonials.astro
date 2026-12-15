@@ -1,0 +1,187 @@
+---
+// Só depoimentos reais e autorizados por escrito (regra do COFFITO).
+const items = [
+  { text: 'Atendimento impecável, preocupado em explicar e esclarecer todas as dúvidas e saí com o nível de dor muito menor do que entrei.', name: 'Isabela Giungi', initials: 'IG' },
+  { text: 'Profissional altamente qualificado. Obtive resultado muito satisfatório referente ao problema que tive. Indico.', name: 'Raquel Dassan', initials: 'RD' },
+  { text: 'Sou sempre bem atendida, estou sempre indicando o Thiago para os meus amigos e familiares.', name: 'P.A.', initials: 'PA' },
+];
+---
+<div class="testi" data-testi>
+  <div class="testi__viewport no-scrollbar" data-viewport tabindex="0" aria-label="Depoimentos de pacientes">
+    <ul class="testi__track">
+      {items.map((t) => (
+        <li class="card">
+          <span class="card__quote" aria-hidden="true">“</span>
+          <blockquote><p>{t.text}</p></blockquote>
+          <p class="card__author">
+            <span class="card__avatar" aria-hidden="true">{t.initials}</span>
+            <span><strong>{t.name}</strong><span>Paciente da TMR</span></span>
+          </p>
+        </li>
+      ))}
+      {items.map((t) => (
+        <li class="card card--clone" aria-hidden="true">
+          <span class="card__quote">“</span>
+          <blockquote><p>{t.text}</p></blockquote>
+          <p class="card__author">
+            <span class="card__avatar">{t.initials}</span>
+            <span><strong>{t.name}</strong><span>Paciente da TMR</span></span>
+          </p>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="testi__controls container">
+    <button type="button" data-prev aria-label="Depoimento anterior">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" data-toggle aria-label="Pausar rolagem">
+      <svg class="i-pause" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="i-play" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 5l12 7-12 7z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" data-next aria-label="Próximo depoimento">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  // Desktop: rola sozinho para a esquerda (cerca de 7s por cartão), sem salto no fim.
+  // Pausa com o mouse em cima, com o foco do teclado ou no botão. Dá para arrastar.
+  // Celular e "reduzir movimento": parado, desliza com o dedo.
+  document.querySelectorAll<HTMLElement>('[data-testi]').forEach((root) => {
+    const vp = root.querySelector<HTMLElement>('[data-viewport]')!;
+    const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]')!;
+    const firstCard = vp.querySelector<HTMLElement>('.card')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const desktop = matchMedia('(min-width: 1024px)');
+    let userPaused = false, hovering = false, dragging = false;
+    let last = 0;
+    let pos = 0;
+
+    const step = () => firstCard.offsetWidth + parseFloat(getComputedStyle(firstCard.parentElement!).columnGap || '24');
+    const half = () => vp.scrollWidth / 2;
+    const auto = () => desktop.matches && !reduce && !userPaused && !hovering && !dragging;
+
+    const frame = (t: number) => {
+      const dt = last ? t - last : 0; last = t;
+      if (auto()) {
+        pos += (step() / 7000) * dt;
+        if (pos >= half()) pos -= half();
+        vp.scrollLeft = pos;
+      } else {
+        pos = vp.scrollLeft;
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+
+    const sync = () => {
+      root.classList.toggle('is-paused', userPaused || reduce || !desktop.matches);
+      toggle.setAttribute('aria-label', userPaused ? 'Retomar rolagem' : 'Pausar rolagem');
+    };
+    toggle.addEventListener('click', () => { userPaused = !userPaused; sync(); });
+    desktop.addEventListener('change', sync);
+    root.querySelector('[data-prev]')!.addEventListener('click', () => vp.scrollBy({ left: -step(), behavior: 'smooth' }));
+    root.querySelector('[data-next]')!.addEventListener('click', () => vp.scrollBy({ left: step(), behavior: 'smooth' }));
+    vp.addEventListener('mouseenter', () => { hovering = true; });
+    vp.addEventListener('mouseleave', () => { hovering = false; });
+    root.addEventListener('focusin', () => { hovering = true; });
+    root.addEventListener('focusout', () => { hovering = false; });
+
+    // Arrastar com o mouse
+    let startX = 0, startScroll = 0;
+    vp.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      dragging = true; startX = e.clientX; startScroll = vp.scrollLeft;
+      vp.setPointerCapture(e.pointerId); vp.classList.add('is-dragging');
+    });
+    vp.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      let next = startScroll - (e.clientX - startX);
+      if (next < 0) next += half(); if (next >= half()) next -= half();
+      vp.scrollLeft = next;
+    });
+    const end = () => { dragging = false; vp.classList.remove('is-dragging'); };
+    vp.addEventListener('pointerup', end);
+    vp.addEventListener('pointercancel', end);
+    sync();
+  });
+</script>
+
+<style>
+  .testi__viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+  }
+  .testi__track { display: flex; gap: 12px; width: max-content; padding-block: 4px; }
+  .card--clone { display: none; }
+  .card {
+    scroll-snap-align: start;
+    width: min(300px, calc(100vw - 70px));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  .card__quote {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 48px;
+    line-height: 0.8;
+    color: var(--orange-500);
+  }
+  .card blockquote { margin: 0; flex: 1; }
+  .card blockquote p { font-size: 16px; line-height: 1.5; }
+  .card__author { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+  .card__avatar {
+    flex: none;
+    width: 40px; height: 40px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--blue-50);
+    color: var(--blue-600);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .card__author strong { display: block; font-size: 15px; }
+  .card__author span span { font-size: 14px; color: var(--muted); }
+
+  .testi__controls { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+  .testi__controls button {
+    width: var(--tap); height: var(--tap);
+    display: grid; place-items: center;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .testi__controls [data-toggle] { display: none; }
+  .i-play { display: none; }
+  .is-paused .i-play { display: block; }
+  .is-paused .i-pause { display: none; }
+
+  @media (min-width: 1024px) {
+    .testi__viewport {
+      scroll-snap-type: none;
+      padding-inline: 0;
+      cursor: grab;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    }
+    .testi__viewport.is-dragging { cursor: grabbing; user-select: none; }
+    .testi__track { gap: 24px; padding-left: 24px; }
+    .card { width: 340px; min-height: 236px; }
+    .card--clone { display: flex; }
+    .testi__controls [data-toggle] { display: grid; }
+  }
+  @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+    .testi__viewport { -webkit-mask-image: none; mask-image: none; }
+  }
+</style>

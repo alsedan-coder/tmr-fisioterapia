@@ -1,0 +1,88 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import RegionBar from '../../components/RegionBar.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import DotCards from '../../components/DotCards.astro';
+import LineList from '../../components/LineList.astro';
+import Split from '../../components/Split.astro';
+import HowCards from '../../components/HowCards.astro';
+import Faq from '../../components/Faq.astro';
+import CtaCard from '../../components/CtaCard.astro';
+import { treatments, type Treatment } from '../../data/treatments';
+import { clinic, routes } from '../../data/site';
+
+export function getStaticPaths() {
+  return treatments.map((t) => ({ params: { slug: t.slug }, props: { t } }));
+}
+const { t } = Astro.props as { t: Treatment };
+---
+<Base title={t.metaTitle} description={t.metaDescription} current="/tratamentos">
+  <RegionBar active={t.activeRegions} />
+  <PageHero
+    crumbs={[{ label: 'Início', href: routes.home }, { label: 'Tratamentos', href: routes.coluna }, { label: t.name }]}
+    label={t.label}
+    title={t.title}
+    lead={t.lead}
+    photo={t.photo}
+    actions={[
+      { label: t.primary.label, href: t.primary.href, kind: 'dark' },
+      { label: 'Falar no WhatsApp', href: clinic.whatsapp, kind: 'outline', external: true },
+    ]}
+  />
+
+  {t.sections.map((s, i) => {
+    if (s.type === 'cards') return (
+      <section class="section tone-white">
+        <div class="container">
+          <SectionHead label={s.label} title={s.title} />
+          <DotCards items={s.items} />
+        </div>
+      </section>
+    );
+    if (s.type === 'info') return (
+      <section class="section tone-warm">
+        <div class="container">
+          <SectionHead label={s.label} title={s.title} />
+          <LineList items={s.items} />
+        </div>
+      </section>
+    );
+    if (s.type === 'text') return (
+      <section class="section tone-white">
+        <div class="container stack">
+          <SectionHead label={s.label} title={s.title} />
+          {s.paragraphs.map((p) => <p>{p}</p>)}
+        </div>
+      </section>
+    );
+    if (s.type === 'split') return (
+      <Split photo={s.photo} photoSide={s.photoSide} tone={s.tone}>
+        <p class="label">{s.label}</p>
+        <h2 class="h2 h-blue">{s.title}</h2>
+        {s.paragraphs.map((p) => <p>{p}</p>)}
+      </Split>
+    );
+    if (s.type === 'how') return <HowCards />;
+    if (s.type === 'faq') return (
+      <section class="section tone-white">
+        <div class="container faq-grid">
+          <div class="stack">
+            <p class="label">Perguntas frequentes</p>
+            <h2 class="h2 h-blue">Dúvidas sobre este tratamento</h2>
+            <p class="small muted">Perguntas finais a confirmar com a clínica.</p>
+          </div>
+          <Faq items={s.items} />
+        </div>
+      </section>
+    );
+    return null;
+  })}
+
+  <CtaCard title={t.cta.title} text={t.cta.text} button={t.cta.button} href={t.primary.href} />
+</Base>
+
+<style>
+  .faq-grid { display: grid; gap: 24px; }
+  @media (min-width: 1024px) { .faq-grid { grid-template-columns: 340px 1fr; gap: 64px; } }
+</style>

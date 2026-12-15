@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Split from '../components/Split.astro';
+import SectionHead from '../components/SectionHead.astro';
+import LineList from '../components/LineList.astro';
+import { routes, bookingHref } from '../data/site';
+
+const path = [
+  { title: 'Mestrado', text: 'Gerontologia, Universidade Federal de São Carlos (UFSCar)' },
+  { title: 'Osteopatia', text: 'Formação em osteopatia' },
+  { title: 'Docência', text: 'Professor de pós-graduação' },
+  { title: 'Esporte', text: 'Fisioterapeuta esportivo especialista em natação e nadador Master' },
+];
+// Links das matérias a confirmar com a clínica. Quando chegarem, viram links.
+const press = [
+  { title: 'Revista Crescer', text: 'Link da matéria a confirmar' },
+  { title: 'Swimchannel (colunista)', text: 'Link da matéria a confirmar' },
+  { title: 'Matéria a confirmar', text: 'Link da matéria a confirmar' },
+];
+---
+<Base
+  title="Sobre a TMR e o Thiago Rodriguez | TMR Fisioterapia"
+  description="Mais de 15 anos de experiência em reabilitação e no cuidado das dores na coluna. Conheça a TMR Fisioterapia e o fisioterapeuta Thiago Rodriguez."
+  current={routes.sobre}
+>
+  <PageHero
+    crumbs={[{ label: 'Início', href: routes.home }, { label: 'Sobre' }]}
+    label="Sobre a TMR"
+    title="Experiência clínica, cuidado e conhecimento baseado em evidências científicas"
+    lead="Com mais de 15 anos de experiência em reabilitação e no cuidado das dores na coluna, aprendemos que cada pessoa tem uma história, necessidades e objetivos próprios."
+  />
+
+  <Split photo="Foto: a clínica (fachada ou sala)" photoSide="left" tone="white">
+    <p class="label">A clínica</p>
+    <h2 class="h2 h-blue">A escuta vem antes do tratamento</h2>
+    <p>Na TMR Fisioterapia, a escuta atenta e a avaliação são etapas essenciais para compreender o histórico, as dificuldades e os impactos da dor ou das limitações na rotina de cada paciente.</p>
+    <p>Após a avaliação, definimos junto ao paciente a conduta mais adequada para o seu caso, com acompanhamento profissional e estratégias baseadas em evidências científicas.</p>
+  </Split>
+
+  <Split photo="Foto: retrato do Thiago" photoSide="right" tone="navy" ratio="408 / 480">
+    <p class="label">Quem lidera</p>
+    <h2 class="h2">Thiago Rodriguez</h2>
+    <p>Fisioterapeuta esportivo, osteopata e mestre em Gerontologia pela Universidade Federal de São Carlos (UFSCar). Com mais de 15 anos de experiência em reabilitação, já acompanhou centenas de pacientes em seus processos de recuperação.</p>
+    <p>À frente da TMR, também atua como professor de pós-graduação, é doutorando na UFSCar e nadador Master.</p>
+    <p>Sua experiência como atleta amplia sua compreensão sobre as exigências do esporte, a prevenção de lesões e os desafios da recuperação.</p>
+  </Split>
+
+  <section class="section tone-white">
+    <div class="container">
+      <SectionHead label="Trajetória" title="Formação e atuação" />
+      <LineList items={path} columns={4} />
+    </div>
+  </section>
+
+  <section class="section tone-warm">
+    <div class="container">
+      <SectionHead label="Na mídia" title="Thiago na imprensa" />
+      <ul class="press">
+        {press.map((p) => (
+          <li><h3>{p.title}</h3><p>{p.text}</p></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section tone-white">
+    <div class="container final">
+      <h2 class="h2 h-blue">Agende sua avaliação com o Thiago</h2>
+      <a class="btn btn--dark" href={bookingHref}>Agende sua avaliação</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .press { display: grid; gap: 16px; }
+  .press li { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; display: grid; gap: 4px; }
+  .press h3 { font-family: var(--font-display); font-weight: 600; font-size: 18px; color: var(--blue-600); }
+  .press p { font-size: 14px; color: var(--muted); }
+  @media (min-width: 1024px) { .press { grid-template-columns: repeat(3, 1fr); } }
+  .final { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 24px; }
+</style>

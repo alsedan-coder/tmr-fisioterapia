@@ -1,0 +1,72 @@
+---
+import { routes } from '../data/site';
+// O envio ainda não está ligado: o serviço de e-mail (Resend) entra junto com o blog.
+---
+<section class="news on-dark" aria-labelledby="news-title">
+  <div class="news__intro">
+    <h2 id="news-title" class="news__title">Receba os novos posts do blog</h2>
+    <p>Um e-mail a cada post novo. Você cancela quando quiser, com um clique.</p>
+  </div>
+  <form class="news__form" method="post" action="#">
+    <label for="news-email">Seu e-mail</label>
+    <div class="news__row">
+      <input id="news-email" name="email" type="email" autocomplete="email" placeholder="nome@email.com" required />
+      <button class="btn btn--light" type="submit">Quero receber</button>
+    </div>
+    <label class="news__consent">
+      <input type="checkbox" name="consent" required />
+      <span>Autorizo a TMR Fisioterapia a me enviar e-mails sobre novos posts, conforme a <a href={routes.privacidade}>política de privacidade</a>.</span>
+    </label>
+  </form>
+</section>
+
+<style>
+  .news {
+    background: var(--black);
+    border-radius: var(--radius-md);
+    padding: 24px 20px;
+    display: grid;
+    gap: 20px;
+  }
+  .news__title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 22px;
+    line-height: 1.25;
+    margin-bottom: 8px;
+  }
+  .news__intro p { font-size: 16px; }
+  .news__form { display: grid; gap: 8px; }
+  .news__form > label { font-size: 14px; }
+  .news__row { display: grid; gap: 12px; }
+  .news input[type='email'] {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-size: 16px;
+    color: var(--ink);
+  }
+  .news__consent {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 14px;
+    margin-top: 4px;
+  }
+  .news__consent input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--orange-500); }
+  .news__consent a { color: var(--surface); }
+
+  @media (min-width: 1024px) {
+    .news {
+      grid-template-columns: 1fr 1.1fr;
+      gap: 48px;
+      padding: 48px 40px 48px 56px;
+      align-items: center;
+    }
+    .news__title { font-size: var(--fs-h2); }
+    .news__row { grid-template-columns: 1fr auto; }
+  }
+</style>

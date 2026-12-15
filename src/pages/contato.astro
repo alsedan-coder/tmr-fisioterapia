@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { clinic, routes } from '../data/site';
+
+const mapEmbed = 'https://www.google.com/maps?q=Av.+Dr.+Heitor+Penteado,+1476,+Campinas,+SP&output=embed';
+---
+<Base
+  title="Contato e agendamento | TMR Fisioterapia"
+  description="Agende sua avaliação pelo WhatsApp (19) 99702-5915. Av. Dr. Heitor Penteado, 1476, Campinas, SP."
+  current={routes.contato}
+  showMobileBar={false}
+>
+  <PageHero
+    crumbs={[{ label: 'Início', href: routes.home }, { label: 'Contato' }]}
+    label="Contato"
+    title="Fale com a TMR"
+    lead="O agendamento é feito pelo WhatsApp. Responderemos o quanto antes."
+  />
+
+  <section class="section">
+    <div class="container contact">
+      <div>
+        <dl class="info">
+          <div><dt>WhatsApp</dt><dd><a href={clinic.whatsapp} rel="noopener" target="_blank">{clinic.phoneLabel}</a></dd></div>
+          <div><dt>Endereço</dt><dd><a href={clinic.maps} rel="noopener" target="_blank">{clinic.address}</a></dd></div>
+          <div><dt>Horários</dt><dd>A confirmar com a clínica</dd></div>
+          <div><dt>Instagram</dt><dd><a href={clinic.instagram} rel="noopener" target="_blank">{clinic.instagramLabel}</a></dd></div>
+        </dl>
+        <div class="actions">
+          <a class="btn btn--dark btn--block-mobile" href={clinic.whatsapp} rel="noopener" target="_blank">Agendar pelo WhatsApp</a>
+          <a class="btn btn--outline btn--block-mobile" href={clinic.maps} rel="noopener" target="_blank">Abrir no Google Maps</a>
+        </div>
+      </div>
+      <iframe
+        class="map"
+        title="Mapa com a localização da TMR Fisioterapia"
+        src={mapEmbed}
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+      ></iframe>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact { display: grid; gap: 32px; }
+  .info > div { padding-block: 16px; border-top: 1px solid var(--line); }
+  .info dt {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--orange-700);
+  }
+  .info dd { margin: 4px 0 0; font-family: var(--font-display); font-weight: 600; font-size: 18px; line-height: 1.35; color: var(--blue-600); }
+  .info dd a { display: inline-flex; align-items: center; min-height: var(--tap); text-decoration: none; }
+  .info dd a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+  .map { width: 100%; aspect-ratio: 4 / 3; border: 0; border-radius: var(--radius-md); background: var(--blue-50); }
+  @media (min-width: 1024px) {
+    .contact { grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: start; }
+    .map { aspect-ratio: auto; height: 440px; }
+  }
+</style>

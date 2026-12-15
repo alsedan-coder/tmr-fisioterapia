@@ -1,0 +1,179 @@
+---
+import Symbol from './Symbol.astro';
+import { clinic, mainNav, bookingHref } from '../data/site';
+
+interface Props { current?: string }
+const { current = '/' } = Astro.props;
+const isCurrent = (href: string) => (href === '/' ? current === '/' : current.startsWith(href.split('/').slice(0, 2).join('/')));
+---
+<header class="header">
+  <div class="header__inner container">
+    <a class="brand" href="/" aria-label={`${clinic.name}, página inicial`}>
+      <Symbol size={45} class="brand__symbol" id="sym-header" />
+      <span class="brand__text">
+        <span class="brand__name">{clinic.name}</span>
+        <span class="brand__sub">{clinic.person} · {clinic.crefito}</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Principal">
+      <ul>
+        {mainNav.map((item) => (
+          <li><a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <a class="btn btn--dark header__cta" href={bookingHref}>Agende sua avaliação</a>
+
+    <button class="menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu" data-menu-open>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="sr-only">Abrir menu</span>
+    </button>
+  </div>
+</header>
+
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="menu__top container">
+    <a class="brand" href="/" aria-label={`${clinic.name}, página inicial`}>
+      <Symbol size={36} id="sym-menu" />
+      <span class="brand__name">{clinic.name}</span>
+    </a>
+    <button class="menu-btn" type="button" data-menu-close>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="sr-only">Fechar menu</span>
+    </button>
+  </div>
+  <nav class="menu__nav container" aria-label="Principal">
+    <ul>
+      {mainNav.map((item) => (
+        <li><a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+  <div class="menu__foot container">
+    <a class="btn btn--dark menu__cta" href={bookingHref}>Agende sua avaliação</a>
+    <p class="small muted">{clinic.person} · {clinic.crefito}</p>
+  </div>
+</dialog>
+
+<script>
+  const menu = document.getElementById('menu') as HTMLDialogElement | null;
+  document.querySelector('[data-menu-open]')?.addEventListener('click', () => menu?.showModal());
+  document.querySelector('[data-menu-close]')?.addEventListener('click', () => menu?.close());
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.close()));
+</script>
+
+<style>
+  .header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    height: var(--header-h);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .header__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    min-height: var(--tap);
+  }
+  .brand :global(svg) { width: 36px; height: auto; }
+  .brand__text { display: flex; flex-direction: column; }
+  .brand__name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 17px;
+    line-height: 1.2;
+    color: var(--blue-600);
+  }
+  .brand__sub { display: none; }
+
+  .nav, .header__cta { display: none; }
+
+  .menu-btn {
+    margin-left: auto;
+    width: var(--tap);
+    height: var(--tap);
+    display: grid;
+    place-items: center;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: var(--black);
+    cursor: pointer;
+  }
+
+  @media (min-width: 1024px) {
+    .brand :global(svg) { width: 45px; }
+    .brand__name { font-size: 18px; }
+    .brand__sub {
+      display: block;
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+    .nav { display: block; margin-left: auto; }
+    .nav ul { display: flex; gap: 24px; }
+    .nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--tap);
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 15px;
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+    }
+    .nav a:hover, .nav a[aria-current='page'] { border-bottom-color: var(--orange-600); }
+    .header__cta { display: inline-flex; margin-left: auto; font-size: 15px; min-height: 44px; padding: 0 18px; }
+    .menu-btn { display: none; }
+  }
+
+  /* Menu do celular em tela cheia */
+  .menu {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0 0 24px;
+    border: 0;
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .menu[open] { display: flex; flex-direction: column; }
+  .menu::backdrop { background: rgba(22, 22, 22, 0.4); }
+  .menu__top {
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+  }
+  .menu__top .menu-btn { display: grid; }
+  .menu__nav { padding-top: 16px; flex: 1; }
+  .menu__nav a {
+    display: flex;
+    align-items: center;
+    min-height: 60px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 20px;
+    text-decoration: none;
+  }
+  .menu__nav a[aria-current='page'] { color: var(--blue-600); }
+  .menu__foot { display: grid; gap: 12px; }
+  .menu__cta { width: 100%; }
+</style>

@@ -1,0 +1,83 @@
+---
+import '@fontsource/montserrat/500.css';
+import '@fontsource/montserrat/600.css';
+import '@fontsource/montserrat/700.css';
+import '@fontsource/nunito-sans/400.css';
+import '@fontsource/nunito-sans/600.css';
+import '@fontsource/nunito-sans/700.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileBar from '../components/MobileBar.astro';
+import Spine from '../components/Spine.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  current?: string;
+  showProgress?: boolean;
+  showMobileBar?: boolean;
+}
+const { title, description, current = '/', showProgress = true, showMobileBar = true } = Astro.props;
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+    <!-- Degradê da marca, usado pelas vértebras e pelo Hexa -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="tmr-grad" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stop-color="#DB7132" />
+          <stop offset="1" stop-color="#F68C43" />
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <Header current={current} />
+    <main id="conteudo" class="main">
+      <slot />
+    </main>
+    <Footer />
+    {showMobileBar && <MobileBar />}
+    {showProgress && <Spine progress lit={0} />}
+
+    <script>
+      // Coluna de progresso: acende uma vértebra a cada quinto da página lido.
+      const spine = document.querySelector('[data-spine]');
+      if (spine) {
+        const vs = spine.querySelectorAll('.spine__v');
+        const js = spine.querySelectorAll('.spine__joint');
+        let ticking = false;
+        const update = () => {
+          ticking = false;
+          const max = document.documentElement.scrollHeight - innerHeight;
+          const p = max > 0 ? scrollY / max : 1;
+          const lit = Math.min(5, Math.floor(p * 5 + 0.001));
+          vs.forEach((v, i) => v.classList.toggle('is-on', i < lit));
+          js.forEach((j, i) => j.classList.toggle('is-on', i + 1 < lit));
+        };
+        addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+        update();
+      }
+    </script>
+
+    <style>
+      .main { padding-top: var(--header-h); }
+      body:not(:has(.mobile-bar)) { padding-bottom: 0; }
+    </style>
+  </body>
+</html>

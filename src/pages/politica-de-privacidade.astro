@@ -1,0 +1,14 @@
+---
+// Página provisória: o texto da política entra junto com o aviso de cookies (LGPD).
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { routes } from '../data/site';
+---
+<Base title="Política de privacidade | TMR Fisioterapia" description="Política de privacidade da TMR Fisioterapia." current={routes.privacidade} showProgress={false}>
+  <PageHero
+    crumbs={[{ label: 'Início', href: routes.home }, { label: 'Política de privacidade' }]}
+    label="Privacidade"
+    title="Política de privacidade"
+    lead="Texto em preparação."
+  />
+</Base>

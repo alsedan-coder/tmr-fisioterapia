@@ -1,0 +1,65 @@
+/* TMR Fisioterapia: tokens do design system (fonte: brand book no Claude) */
+:root {
+  /* Cores */
+  --blue-600: #335c88;
+  --black: #161616;
+  --navy-900: #1b3557;
+  --orange-500: #f68c43;
+  --orange-600: #db7132;
+  --orange-700: #a4520f;
+  --ink: #1a1a1a;
+  --muted: #424a52;
+  --surface: #ffffff;
+  --surface-warm: #f6f6f4;
+  --sand: #ececea;
+  --blue-50: #e9eef4;
+  --line: #e3ddd5;
+  --gradient-brand: linear-gradient(45deg, #db7132 0%, #f68c43 100%);
+  --shadow-card: 0 2px 12px rgba(22, 22, 22, 0.08);
+
+  /* Fontes */
+  --font-display: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Nunito Sans", "Segoe UI", Arial, sans-serif;
+
+  /* Tamanhos de título: celular -> desktop (regra de responsividade de 15/12) */
+  --fs-display: clamp(2.125rem, 1.6rem + 1.9vw, 2.75rem); /* 34 -> 44 */
+  --fs-h2: clamp(1.625rem, 1.45rem + 0.6vw, 1.9375rem);    /* 26 -> 31 */
+  --fs-h3: 1.125rem;                                        /* 18 */
+  --fs-body: 1rem;                                          /* 16, nunca menor */
+  --fs-small: 0.875rem;                                     /* 14 */
+  --fs-label: 0.75rem;                                      /* 12 */
+
+  /* Espaço (grade de 8px) */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 48px;
+  --space-5: 96px;
+  --section-y: 64px;
+
+  /* Formas */
+  --radius-btn: 6px;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --container: 1020px;
+  --gutter: 20px;
+  --header-h: 64px;
+  --bar-h: 76px;
+  --tap: 44px;
+}
+
+@media (min-width: 640px) {
+  :root { --gutter: 32px; }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 81px;
+    --section-y: 80px;
+    --bar-h: 0px;
+  }
+}

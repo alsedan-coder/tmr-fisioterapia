@@ -1,0 +1,81 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import PostCard from '../../components/PostCard.astro';
+import Newsletter from '../../components/Newsletter.astro';
+import { routes } from '../../data/site';
+
+const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const categories = ['Coluna', 'Esporte', 'VIVA 50+', 'Movimento'];
+---
+<Base
+  title="Blog | TMR Fisioterapia"
+  description="Textos sobre dor, movimento, esporte e longevidade, escritos pela equipe da TMR Fisioterapia."
+  current={routes.blog}
+>
+  <PageHero
+    crumbs={[{ label: 'Início', href: routes.home }, { label: 'Blog' }]}
+    label="Blog"
+    title="Conteúdo para cuidar do corpo"
+    lead="Textos sobre dor, movimento, esporte e longevidade, escritos pela equipe da TMR."
+  />
+
+  <section class="section" aria-label="Posts">
+    <div class="container">
+      <div class="filters no-scrollbar" role="group" aria-label="Filtrar por assunto" data-filters>
+        <button type="button" aria-pressed="true" data-filter="">Todos</button>
+        {categories.map((c) => <button type="button" aria-pressed="false" data-filter={c}>{c}</button>)}
+      </div>
+      <p class="sr-only" aria-live="polite" data-filter-status></p>
+      <ul class="grid">
+        {posts.map((p) => (
+          <li data-category={p.data.category}>
+            <PostCard title={p.data.title} date={p.data.date} href={`/blog/${p.id}`} heading="h2" />
+          </li>
+        ))}
+      </ul>
+      <p class="empty" hidden data-empty>Ainda não há posts sobre este assunto.</p>
+      <div class="news"><Newsletter /></div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const root = document.querySelector('[data-filters]');
+  const items = [...document.querySelectorAll<HTMLElement>('[data-category]')];
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+  const status = document.querySelector<HTMLElement>('[data-filter-status]');
+  root?.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.filter;
+      root.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      let shown = 0;
+      items.forEach((li) => { const on = !f || li.dataset.category === f; li.hidden = !on; if (on) shown++; });
+      if (empty) empty.hidden = shown > 0;
+      if (status) status.textContent = `${shown} ${shown === 1 ? 'post' : 'posts'}`;
+    });
+  });
+</script>
+
+<style>
+  .filters { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 32px; padding-block: 2px; }
+  .filters button {
+    flex: none;
+    min-height: var(--tap);
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .filters button[aria-pressed='true'] { background: var(--black); border-color: var(--black); color: var(--surface); }
+  .grid { display: grid; gap: 40px 20px; }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  .empty { font-size: 16px; color: var(--muted); }
+  .news { margin-top: 64px; }
+</style>

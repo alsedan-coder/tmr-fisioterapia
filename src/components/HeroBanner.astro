@@ -1,0 +1,242 @@
+---
+import Photo from './Photo.astro';
+import { painRegions, routes, bookingHref } from '../data/site';
+
+const credentials = [
+  { title: '+15 anos', text: 'de experiência em reabilitação' },
+  { title: 'Mestre', text: 'em Gerontologia pela UFSCar' },
+  { title: 'Esporte', text: 'fisioterapeuta esportivo especialista em natação' },
+  { title: 'Docência', text: 'professor de pós-graduação' },
+];
+const slides = ['Thiago Rodriguez', 'Onde você sente dor?', 'Tratamento de coluna', 'Atendimento online'];
+---
+<section class="banner on-dark" aria-roledescription="carrossel" aria-label="Destaques" data-banner>
+  <div class="banner__track">
+    <div class="slide is-active" role="group" aria-roledescription="slide" aria-label="1 de 4: Thiago Rodriguez">
+      <Photo caption="Foto: retrato do Thiago na clínica" ratio="456 / 250" />
+      <ul class="creds">
+        {credentials.map((c) => (
+          <li><strong>{c.title}</strong><span>{c.text}</span></li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="slide slide--card" role="group" aria-roledescription="slide" aria-label="2 de 4: Onde você sente dor?" inert>
+      <p class="label">Onde dói?</p>
+      <h2 class="slide__title-blue">Onde você sente dor?</h2>
+      <p>Escolha a região e veja o tratamento indicado. A avaliação confirma o melhor caminho.</p>
+      <ul class="chips">
+        {painRegions.map((r) => <li><a href={r.href} aria-label={r.label}>{r.name}</a></li>)}
+      </ul>
+      <a class="btn btn--dark" href={bookingHref}>Agende sua avaliação</a>
+    </div>
+
+    <div class="slide" role="group" aria-roledescription="slide" aria-label="3 de 4: Tratamento de coluna" inert>
+      <Photo caption="Foto: atendimento de coluna" ratio="456 / 180" />
+      <p class="label">Tratamento de coluna</p>
+      <h2 class="slide__title">Protocolo para dores recorrentes na coluna</h2>
+      <p>Um tratamento estruturado para quem convive com dores recorrentes na cervical ou na lombar.</p>
+      <a class="btn btn--light" href={routes.coluna}>Ver tratamento de coluna</a>
+    </div>
+
+    <div class="slide" role="group" aria-roledescription="slide" aria-label="4 de 4: Atendimento online" inert>
+      <Photo caption="Foto: atendimento online" ratio="456 / 180" />
+      <p class="label">Atendimento online</p>
+      <h2 class="slide__title">Acompanhamento de onde você estiver</h2>
+      <p>Avaliação e orientação por vídeo, com o mesmo cuidado do consultório.</p>
+      <a class="btn btn--light" href={routes.online}>Ver atendimento online</a>
+    </div>
+  </div>
+
+  <div class="banner__controls">
+    <div class="dots">
+      {slides.map((name, i) => (
+        <button type="button" class:list={['dot', { 'is-active': i === 0 }]} aria-label={`Mostrar ${name}`} aria-current={i === 0 ? 'true' : undefined} data-dot={i}><span></span></button>
+      ))}
+    </div>
+    <button type="button" class="pause" data-pause aria-label="Pausar troca automática">
+      <svg class="i-pause" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="i-play" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 5l12 7-12 7z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-banner]').forEach((root) => {
+    const slides = [...root.querySelectorAll<HTMLElement>('.slide')];
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const pauseBtn = root.querySelector<HTMLButtonElement>('[data-pause]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let index = 0;
+    let timer: number | undefined;
+    let userPaused = reduce;
+    let hovering = false;
+
+    const show = (i: number) => {
+      index = (i + slides.length) % slides.length;
+      slides.forEach((s, n) => {
+        const on = n === index;
+        s.classList.toggle('is-active', on);
+        s.toggleAttribute('inert', !on);
+      });
+      dots.forEach((d, n) => {
+        d.classList.toggle('is-active', n === index);
+        if (n === index) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+      });
+    };
+    const stop = () => { window.clearInterval(timer); timer = undefined; };
+    const start = () => {
+      stop();
+      if (!userPaused && !hovering) timer = window.setInterval(() => show(index + 1), 5000);
+    };
+    const syncPause = () => {
+      root.classList.toggle('is-paused', userPaused);
+      pauseBtn.setAttribute('aria-label', userPaused ? 'Retomar troca automática' : 'Pausar troca automática');
+    };
+
+    dots.forEach((d, n) => d.addEventListener('click', () => { show(n); start(); }));
+    pauseBtn.addEventListener('click', () => { userPaused = !userPaused; syncPause(); start(); });
+    root.addEventListener('mouseenter', () => { hovering = true; stop(); });
+    root.addEventListener('mouseleave', () => { hovering = false; start(); });
+    root.addEventListener('focusin', () => { hovering = true; stop(); });
+    root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget as Node)) { hovering = false; start(); } });
+
+    // Deslizar com o dedo
+    let x0: number | null = null;
+    root.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') x0 = e.clientX; });
+    root.addEventListener('pointerup', (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) { show(index + (dx < 0 ? 1 : -1)); start(); }
+    });
+
+    syncPause();
+    start();
+  });
+</script>
+
+<style>
+  .banner { width: 100%; }
+  .banner__track { display: grid; }
+  .slide {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+  }
+  .slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.5s ease;
+  }
+  .slide :global(.photo) { margin-bottom: 4px; }
+  .slide p { font-size: 16px; line-height: 1.5; }
+
+  .creds {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    row-gap: 16px;
+    padding-top: 4px;
+  }
+  .creds li { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; }
+  .creds li:nth-child(odd) { padding-left: 0; }
+  .creds li:nth-child(even) { border-left: 1px solid rgba(255, 255, 255, 0.6); }
+  .creds strong { font-family: var(--font-display); font-weight: 600; font-size: 17px; }
+  .creds span { font-size: 14px; line-height: 1.5; }
+
+  .slide--card {
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    align-self: start;
+  }
+  .slide__title-blue {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 28px;
+    line-height: 1.15;
+    color: var(--blue-600);
+  }
+  .slide__title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 1.3;
+  }
+  .slide .btn { align-self: flex-start; margin-top: 4px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 4px; }
+  .chips a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--tap);
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    background: var(--surface-warm);
+    border-radius: var(--radius-pill);
+    font-size: 14px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .chips a::before {
+    content: '';
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--orange-500);
+  }
+  .chips a:hover { border-color: var(--black); }
+
+  .banner__controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 12px;
+  }
+  .dots { display: flex; }
+  .dot {
+    width: var(--tap);
+    height: var(--tap);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .dot span {
+    width: 8px; height: 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.4);
+    transition: width 0.3s ease, background-color 0.3s ease;
+  }
+  .dot.is-active span { width: 24px; background: var(--orange-500); }
+  .dots .dot:first-child { margin-left: -12px; }
+  .dots .dot + .dot { margin-left: -16px; }
+  .pause {
+    width: var(--tap);
+    height: var(--tap);
+    display: grid;
+    place-items: center;
+    background: none;
+    border: 0;
+    color: var(--surface);
+    cursor: pointer;
+    opacity: 0.8;
+  }
+  .pause .i-play { display: none; }
+  .is-paused .pause .i-play { display: block; }
+  .is-paused .pause .i-pause { display: none; }
+
+  @media (min-width: 640px) {
+    .creds { grid-template-columns: repeat(4, 1fr); }
+    .creds li { padding-left: 12px; }
+    .creds li:nth-child(odd) { padding-left: 12px; }
+    .creds li:first-child { padding-left: 0; }
+    .creds li + li { border-left: 1px solid rgba(255, 255, 255, 0.6); }
+  }
+</style>

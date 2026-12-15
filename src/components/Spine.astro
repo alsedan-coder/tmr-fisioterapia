@@ -1,0 +1,61 @@
+---
+// Coluna feita com a vértebra do logo (5 vértebras). Decorativa.
+// lit: quantas acendem (0 a 5). "progress" é o indicador fixo da lateral no desktop.
+interface Props { lit?: number; scale?: number; progress?: boolean; class?: string }
+const { lit = 5, scale = 1, progress = false, class: className } = Astro.props;
+const d = 'M13.472 13.0278C8.60433 11.2234 8.98806 3.69952 13.7889 2.71066C18.7591 1.68609 19.7921 6.10901 23.8748 6.2525C25.8785 6.32327 27.1005 5.37792 28.3354 4.43191C29.8158 3.29891 31.315 2.16591 34.2011 2.78143C39.7719 3.96962 39.085 12.9895 32.9992 13.4303C31.1131 13.5667 29.895 12.5947 28.575 11.6221C27.0901 10.528 25.4753 9.43399 22.6334 9.91901C19.7493 10.4112 18.4254 13.4167 15.4439 13.4174C14.8582 13.4174 14.2096 13.3011 13.472 13.0278Z';
+const items = [0, 1, 2, 3, 4];
+---
+<div class:list={['spine', { 'spine--progress': progress }, className]} style={`--s:${scale}`} aria-hidden="true" data-spine={progress ? '' : undefined}>
+  {items.map((i) => (
+    <>
+      {i > 0 && <span class:list={['spine__joint', { 'is-on': i < lit }]} />}
+      <span class:list={['spine__v', `spine__v--${i + 1}`, { 'is-on': i < lit }]}>
+        <svg viewBox="9 1.5 30 12" width="30" height="12"><path d={d} /></svg>
+      </span>
+    </>
+  ))}
+</div>
+
+<style>
+  .spine {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(4px * var(--s));
+  }
+  .spine__v svg { width: calc(30px * var(--s)); height: calc(12px * var(--s)); }
+  .spine__v path { fill: url(#tmr-grad); }
+  .spine__joint {
+    width: calc(4px * var(--s));
+    height: calc(4px * var(--s));
+    border-radius: 50%;
+    background: var(--orange-500);
+  }
+
+  /* Indicador de progresso: só no desktop, preso à direita */
+  .spine--progress {
+    position: fixed;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 30;
+    display: none;
+    --s: 0.85;
+  }
+  @media (min-width: 1024px) {
+    .spine--progress { display: inline-flex; }
+  }
+  .spine--progress .spine__v {
+    transition: transform 0.4s ease-out, opacity 0.4s ease-out;
+  }
+  .spine--progress .spine__v:not(.is-on) { opacity: 0.22; }
+  .spine--progress .spine__v:not(.is-on) path { fill: var(--orange-500); }
+  .spine--progress .spine__v--1:not(.is-on) { transform: translateX(-3px) rotate(-12deg); }
+  .spine--progress .spine__v--2:not(.is-on) { transform: translateX(5px) rotate(18deg); }
+  .spine--progress .spine__v--3:not(.is-on) { transform: translateX(-7px) rotate(-24deg); }
+  .spine--progress .spine__v--4:not(.is-on) { transform: translateX(4px) rotate(10deg); }
+  .spine--progress .spine__v--5:not(.is-on) { transform: translateX(-2px) rotate(30deg); }
+  .spine--progress .spine__joint { transition: opacity 0.4s ease-out; }
+  .spine--progress .spine__joint:not(.is-on) { opacity: 0; }
+</style>

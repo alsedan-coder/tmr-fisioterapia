@@ -1,0 +1,84 @@
+---
+import Symbol from './Symbol.astro';
+import { clinic, footerNav, routes } from '../data/site';
+---
+<footer class="footer on-dark" data-footer>
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      <Symbol size={45} id="sym-footer" />
+      <a href={clinic.maps} rel="noopener" target="_blank">{clinic.address}</a>
+      <a href={clinic.whatsapp} rel="noopener" target="_blank">WhatsApp {clinic.phoneLabel}</a>
+    </div>
+    {footerNav.map((group) => (
+      <nav class="footer__group" aria-label={group.title}>
+        <h2>{group.title}</h2>
+        <ul>
+          {group.links.map((link) => (
+            <li>
+              <a href={link.href} {...('external' in link ? { rel: 'noopener', target: '_blank' } : {})}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    ))}
+  </div>
+  <div class="container">
+    <div class="footer__legal">
+      <p>{clinic.person} · {clinic.crefito}</p>
+      <a href={routes.privacidade}>Política de privacidade</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--black);
+    padding-block: 48px 32px;
+    font-size: 14px;
+  }
+  .footer a { color: var(--surface); text-decoration: none; }
+  .footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .footer__grid {
+    display: grid;
+    gap: 24px;
+  }
+  .footer__brand { display: grid; gap: 4px; justify-items: start; }
+  .footer__brand :global(svg) { margin-bottom: 12px; }
+  .footer__brand a, .footer__group a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+  .footer__group h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--orange-500);
+    margin-bottom: 4px;
+  }
+  .footer__legal {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .footer__legal a, .footer__legal p { min-height: var(--tap); display: flex; align-items: center; }
+
+  @media (min-width: 1024px) {
+    .footer { padding-block: 64px 24px; }
+    .footer__grid { grid-template-columns: 1.15fr 1fr 1fr 1fr; gap: 32px; }
+    .footer__brand a, .footer__group a { min-height: 28px; }
+    .footer__group h2 {
+      font-size: 16px;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--surface);
+      margin-bottom: 8px;
+    }
+    .footer__legal { flex-direction: row; justify-content: space-between; margin-top: 40px; }
+  }
+</style>
