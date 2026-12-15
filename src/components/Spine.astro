@@ -33,7 +33,7 @@ const items = [0, 1, 2, 3, 4];
     background: var(--orange-500);
   }
 
-  /* Indicador de progresso: só no desktop, preso à direita */
+  /* Indicador de progresso: só em telas largas, preso à direita */
   .spine--progress {
     position: fixed;
     right: 24px;
@@ -43,7 +43,8 @@ const items = [0, 1, 2, 3, 4];
     display: none;
     --s: 0.85;
   }
-  @media (min-width: 1024px) {
+  /* Só aparece quando sobra margem para ela não encostar no conteúdo (1200 px + margens) */
+  @media (min-width: 1340px) {
     .spine--progress { display: inline-flex; }
   }
   .spine--progress .spine__v {

@@ -45,7 +45,7 @@
   --radius-pill: 999px;
 
   /* Layout */
-  --container: 1020px;
+  --container: 1200px;
   --gutter: 20px;
   --header-h: 64px;
   --bar-h: 76px;
@@ -58,6 +58,7 @@
 
 @media (min-width: 1024px) {
   :root {
+    --gutter: 40px;
     --header-h: 81px;
     --section-y: 80px;
     --bar-h: 0px;

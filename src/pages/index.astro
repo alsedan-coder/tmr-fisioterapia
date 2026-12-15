@@ -169,7 +169,7 @@ const faq = [
   .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
   @media (min-width: 1024px) {
     .hero { padding-block: 24px 48px; }
-    .hero__grid { grid-template-columns: 510px 456px; justify-content: space-between; align-items: start; }
+    .hero__grid { grid-template-columns: minmax(0, 560px) minmax(0, 500px); justify-content: space-between; align-items: start; gap: 48px; }
     .hero__text { padding-top: 16px; }
   }
 
@@ -226,7 +226,7 @@ const faq = [
   /* Quem lidera */
   .leader__grid { display: grid; gap: 24px; }
   .leader__text { display: grid; gap: 16px; align-content: start; }
-  .leader__text > p:not(.label) { font-size: 16px; }
+  .leader__text > p:not(.label) { font-size: 16px; max-width: 68ch; }
   .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-block: 8px; }
   .facts li {
     display: flex;
