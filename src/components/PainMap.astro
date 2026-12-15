@@ -152,12 +152,13 @@ const pct = (v: number, total: number) => `${((v / total) * 100).toFixed(2)}%`;
 
   @media (min-width: 1024px) {
     .pain {
-      grid-template-columns: 357px 1fr;
-      gap: 48px 64px;
-      padding: 56px 56px 56px 72px;
+      grid-template-columns: 300px 1fr;
+      gap: 32px 64px;
+      padding: 24px 48px 24px 64px;
       align-items: center;
     }
-    .pain__text { order: 0; }
-    .region { min-height: 60px; padding: 10px 16px; }
+    .pain__text { order: 0; gap: 8px; }
+    .regions { gap: 6px; }
+    .region { min-height: 48px; padding: 5px 16px; }
   }
 </style>

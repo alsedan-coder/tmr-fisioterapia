@@ -2,7 +2,7 @@
 // Texto e foto lado a lado. No celular: texto primeiro, foto depois.
 import Photo from './Photo.astro';
 interface Props { photo: string; photoSide?: 'left' | 'right'; tone?: 'white' | 'warm' | 'navy'; ratio?: string }
-const { photo, photoSide = 'right', tone = 'white', ratio = '424 / 310' } = Astro.props;
+const { photo, photoSide = 'right', tone = 'white', ratio = '16 / 10' } = Astro.props;
 ---
 <section class:list={['section split', `tone-${tone}`, `split--${photoSide}`, { 'on-dark': tone === 'navy' }]}>
   <div class="container split__grid">
@@ -15,6 +15,7 @@ const { photo, photoSide = 'right', tone = 'white', ratio = '424 / 310' } = Astr
   .tone-navy { background: var(--navy-900); }
   .split__grid { display: grid; gap: 32px; }
   @media (min-width: 1024px) {
+    .split { padding-block: 48px; }
     .split__grid { grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
     .split--left :global(.split__photo) { order: -1; }
   }

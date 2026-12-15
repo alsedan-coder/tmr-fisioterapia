@@ -89,7 +89,7 @@ const faq = [
   <!-- Quem lidera -->
   <section class="section leader" aria-labelledby="leader-title">
     <div class="container leader__grid">
-      <Photo caption="Foto: Thiago Rodriguez" ratio="408 / 497" class="leader__photo" />
+      <Photo caption="Foto: Thiago Rodriguez" ratio="4 / 5" class="leader__photo" />
       <div class="leader__text">
         <p class="label">Quem lidera nossa clínica</p>
         <h2 id="leader-title" class="h2">Thiago Rodriguez</h2>
@@ -153,7 +153,7 @@ const faq = [
   <!-- Encerramento -->
   <section class="section closing" aria-labelledby="closing-title">
     <div class="container closing__inner">
-      <Spine lit={5} scale={1.5} />
+      <Spine lit={5} scale={1.2} />
       <h2 id="closing-title" class="h2">Cuidar do corpo é investir na sua capacidade de continuar fazendo o que é importante para você</h2>
       <p>Direcionamos o tratamento de acordo com suas necessidades, com conhecimento, atenção e respeito à sua individualidade.</p>
       <a class="btn btn--navy" href={bookingHref}>Agende sua avaliação</a>
@@ -243,7 +243,10 @@ const faq = [
   .facts span { font-size: 14px; color: var(--muted); }
   .leader__text .btn { justify-self: start; }
   @media (min-width: 1024px) {
-    .leader__grid { grid-template-columns: 408px 1fr; gap: 68px; }
+    .leader { padding-block: 48px; }
+    .leader__grid { grid-template-columns: 340px 1fr; gap: 64px; align-items: center; }
+    .leader__text { gap: 12px; }
+    .leader__text > p:not(.label) { max-width: 76ch; }
   }
 
   /* Como funciona */
@@ -273,7 +276,8 @@ const faq = [
     letter-spacing: 0.04em;
   }
   @media (min-width: 1024px) {
-    .band { font-size: 27px; padding: 10px 72px; letter-spacing: 0.02em; }
+    .band { font-size: 27px; padding: 10px 72px; letter-spacing: 0.02em; margin-bottom: 24px; }
+    .testimonials { padding-block: 48px; }
   }
 
   /* Blog */
@@ -288,6 +292,7 @@ const faq = [
     .blog__grid { grid-template-columns: repeat(2, 1fr); }
   }
   @media (min-width: 1024px) {
+    .blog { padding-top: 48px; }
     .blog__all { display: inline-flex; }
     .blog__all-mobile { display: none; }
     .blog__grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
@@ -307,6 +312,7 @@ const faq = [
   .closing__inner .h2 { max-width: 720px; }
   .closing__inner p { max-width: 520px; font-size: 16px; }
   @media (min-width: 1024px) {
-    .closing { padding-block: 48px 96px; }
+    .closing { padding-block: 48px; }
+    .closing__inner { gap: 20px; }
   }
 </style>

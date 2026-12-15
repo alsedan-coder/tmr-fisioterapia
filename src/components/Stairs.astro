@@ -1,5 +1,5 @@
 ---
-import Hexa from './Hexa.astro';
+import Person from './Person.astro';
 
 const steps = [
   { n: '01', title: 'Avaliação individualizada', text: 'Escuta atenta para compreender seu histórico, suas dificuldades e o impacto da dor ou das limitações na sua rotina.' },
@@ -9,9 +9,9 @@ const steps = [
 ---
 <div class="stairs" data-stairs data-state="1">
   <div class="stairs__hexa" aria-hidden="true">
-    <Hexa state={1} class="hexa hexa--1" />
-    <Hexa state={2} class="hexa hexa--2" />
-    <Hexa state={3} class="hexa hexa--3" />
+    <Person state={1} class="person person--1" />
+    <Person state={2} class="person person--2" />
+    <Person state={3} class="person person--3" />
   </div>
   <ol class="stairs__list">
     {steps.map((s, i) => (
@@ -25,7 +25,7 @@ const steps = [
 </div>
 
 <script>
-  // O Hexa sobe um degrau por vez: 1,2s em cada degrau, 4s no topo, e recomeça.
+  // A pessoa sobe um degrau por vez: 1,2s em cada degrau, 4s no topo, e recomeça.
   // Só anima quando a seção está na tela. Com "reduzir movimento", fica no topo.
   document.querySelectorAll<HTMLElement>('[data-stairs]').forEach((root) => {
     const hexa = root.querySelector<HTMLElement>('.stairs__hexa')!;
@@ -35,7 +35,7 @@ const steps = [
     let timer: number | undefined;
 
     const desktop = matchMedia('(min-width: 1024px)');
-    // No desktop o Hexa anda de degrau em degrau; no celular fica sobre o degrau 3 e só muda de estado.
+    // No desktop a pessoa anda de degrau em degrau; no celular fica sobre o degrau 3 e só muda de estado.
     const place = () => {
       const card = desktop.matches ? steps[state - 1] : steps[2];
       const x = card.offsetLeft + card.offsetWidth - hexa.offsetWidth - 20;
@@ -72,7 +72,7 @@ const steps = [
     gap: 4px;
   }
   .step--2 { margin-left: 24px; }
-  .step--3 { margin-left: 48px; margin-top: 83px; }
+  .step--3 { margin-left: 48px; margin-top: 122px; }
   .step__n, .step__title {
     font-family: var(--font-display);
     font-weight: 600;
@@ -88,21 +88,24 @@ const steps = [
   [data-state='2'] :is(.step--1, .step--2) :is(.step__n, .step__title),
   [data-state='3'] .step :is(.step__n, .step__title) { color: var(--orange-700); }
 
+  /* Pessoa: os três desenhos na mesma escala, pés alinhados embaixo à direita */
   .stairs__hexa {
+    --k: 0.3;
     position: absolute;
     left: 0;
     top: 0;
-    width: 61px;
-    height: 83px;
+    width: calc(212px * var(--k));
+    height: calc(393px * var(--k));
     transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
   }
-  .stairs__hexa :global(.hexa) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.35s ease; }
-  [data-state='1'] :global(.hexa--1), [data-state='2'] :global(.hexa--2), [data-state='3'] :global(.hexa--3) { opacity: 1; }
-  .stairs__hexa :global(.hexa--1) { transform: rotate(-16deg); transform-origin: 50% 90%; }
-  .stairs__hexa :global(.hexa--2) { transform: rotate(-6deg); transform-origin: 50% 90%; }
+  .stairs__hexa :global(.person) { position: absolute; right: 0; bottom: 0; height: auto; opacity: 0; transition: opacity 0.35s ease; }
+  .stairs__hexa :global(.person--1) { width: calc(182px * var(--k)); }
+  .stairs__hexa :global(.person--2) { width: calc(131px * var(--k)); }
+  .stairs__hexa :global(.person--3) { width: calc(212px * var(--k)); }
+  [data-state='1'] :global(.person--1), [data-state='2'] :global(.person--2), [data-state='3'] :global(.person--3) { opacity: 1; }
 
   @media (min-width: 1024px) {
-    .stairs { padding-top: 120px; }
+    .stairs { padding-top: 146px; }
     .stairs__list {
       flex-direction: row;
       align-items: flex-end;
@@ -114,6 +117,6 @@ const steps = [
     .step--2 { min-height: 219px; }
     .step--3 { min-height: 244px; }
     .step__n { font-size: 28px; }
-    .stairs__hexa { width: 87px; height: 118px; }
+    .stairs__hexa { --k: 0.38; }
   }
 </style>
